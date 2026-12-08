@@ -10,6 +10,18 @@ app.use(express.json({ limit: '2mb' }));
 // 静态文件(前端 SPA)
 app.use(express.static(path.join(__dirname, '..', 'client')));
 
+// 独立课件与研究文档（只公开指定目录/文件，不公开服务端源码）
+const trainingDir = path.join(__dirname, '..', '..');
+const repoRoot = path.join(trainingDir, '..');
+app.use('/courses/ai-coding-share', express.static(path.join(trainingDir, 'ai-coding-share')));
+app.get('/courses/eap-ai-lecture', (req, res) => {
+  res.sendFile(path.join(repoRoot, 'EAP-AI-Lecture.html'));
+});
+app.get('/courses/ai-tools-tutorial', (req, res) => {
+  res.sendFile(path.join(trainingDir, 'ai-tools-tutorial.html'));
+});
+app.use('/research', express.static(path.join(repoRoot, 'docs')));
+
 (async () => {
   const db = require('./db');
   await db.initDb();

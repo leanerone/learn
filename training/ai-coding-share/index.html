@@ -1,0 +1,1101 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>AI 编程工具分享</title>
+<style>
+:root{
+  --bg:#0B1220;--panel:#141F38;--panel2:#1A2745;
+  --text:#E8EEFC;--muted:#9AA8C7;--line:rgba(154,168,199,.22);
+  --brand:#6C5CE7;--brand2:#8B7BFF;--accent:#27D2BF;--ok:#2ED573;
+}
+*{margin:0;padding:0;box-sizing:border-box}
+html,body{height:100%}
+body{font-family:"Microsoft YaHei","PingFang SC",system-ui,sans-serif;background:var(--bg);color:var(--text);overflow:hidden}
+#deck{position:relative;width:100%;height:100%}
+.slide{position:absolute;inset:0;display:none;flex-direction:column;justify-content:center;align-items:center;gap:24px;padding:6vh 7vw;text-align:center}
+.slide.active{display:flex}
+.orb{position:absolute;border-radius:50%;filter:blur(90px);opacity:.32;pointer-events:none}
+.orb.a{width:46vw;height:46vw;background:radial-gradient(circle,#6C5CE7,transparent 60%);top:-18vw;left:-12vw;animation:drift 14s ease-in-out infinite alternate}
+.orb.b{width:38vw;height:38vw;background:radial-gradient(circle,#27D2BF,transparent 60%);bottom:-14vw;right:-10vw;animation:drift 18s ease-in-out infinite alternate-reverse}
+@keyframes drift{to{transform:translate(4vw,3vw) scale(1.08)}}
+.kicker{display:inline-flex;align-items:center;gap:10px;padding:8px 18px;border:1px solid var(--line);border-radius:999px;background:rgba(108,92,231,.12);color:var(--brand2);font-size:15px;letter-spacing:2px}
+.kicker .dot{width:8px;height:8px;border-radius:50%;background:var(--accent);animation:pulse 1.6s infinite}
+@keyframes pulse{0%,100%{box-shadow:0 0 0 0 rgba(39,210,191,.5)}50%{box-shadow:0 0 0 8px rgba(39,210,191,0)}}
+h1{font-size:clamp(40px,6.4vw,84px);line-height:1.15;font-weight:800}
+h2{font-size:clamp(26px,3.6vw,48px);font-weight:700;line-height:1.25}
+h1 .grad,h2 .grad{background:linear-gradient(90deg,#8B7BFF,#27D2BF);-webkit-background-clip:text;background-clip:text;color:transparent}
+.sub{font-size:clamp(16px,2vw,24px);color:var(--muted)}
+.chips{display:flex;gap:14px;flex-wrap:wrap;justify-content:center}
+.chip{padding:10px 20px;border-radius:999px;border:1px solid var(--line);background:var(--panel);font-size:15px}
+.chip.demo{border-color:rgba(39,210,191,.5);color:var(--accent)}
+.chip.dim{color:var(--muted);opacity:.75}
+.meta{color:var(--muted);font-size:14px;letter-spacing:1px}
+.rv{opacity:0;transform:translateY(24px);animation:rise .7s cubic-bezier(.2,.7,.3,1) forwards;animation-delay:var(--d,0s)}
+@keyframes rise{to{opacity:1;transform:none}}
+.pop{opacity:0;transform:scale(.3);animation:pop .5s cubic-bezier(.34,1.56,.64,1) forwards;animation-delay:var(--d,0s)}
+@keyframes pop{to{opacity:1;transform:none}}
+.tipbar{padding:14px 28px;border-radius:12px;background:rgba(39,210,191,.1);border:1px solid rgba(39,210,191,.35);font-size:16px;line-height:1.7;max-width:860px}
+.tipbar b{white-space:nowrap}
+@keyframes floaty{0%,100%{transform:translateY(0)}50%{transform:translateY(-8px)}}
+@keyframes glow{0%,100%{box-shadow:0 0 36px rgba(39,210,191,.14)}50%{box-shadow:0 0 64px rgba(39,210,191,.3)}}
+.formula{display:flex;align-items:stretch;justify-content:center;gap:18px;flex-wrap:wrap}
+.fcard{width:230px;padding:26px 18px 20px;background:var(--panel);border:1px solid var(--line);border-radius:16px;display:flex;flex-direction:column;align-items:center;gap:10px;text-align:center}
+.ficon{font-size:46px;line-height:1}
+.fname{font-size:22px;font-weight:700}
+.fdesc{font-size:14px;color:var(--muted);line-height:1.7}
+.ftag{margin-top:auto;font-size:12px;padding:5px 14px;border-radius:999px;background:rgba(108,92,231,.18);color:var(--brand2)}
+.fcard.hot{border-color:rgba(39,210,191,.55);box-shadow:0 0 34px rgba(39,210,191,.14)}
+.fcard.hot .ftag{background:rgba(39,210,191,.15);color:var(--accent)}
+.fcard.hot .ficon{animation:floaty 3s ease-in-out 1.6s infinite}
+.fop{font-size:42px;font-weight:800;color:var(--brand2);align-self:center}
+.modes{display:flex;align-items:stretch;justify-content:center;gap:18px;flex-wrap:wrap}
+.mcard{width:248px;padding:26px 20px 20px;background:var(--panel);border:1px solid var(--line);border-radius:18px;display:flex;flex-direction:column;gap:9px;text-align:center;position:relative}
+.lvl{position:absolute;top:14px;right:14px;font-size:12px;font-weight:700;padding:4px 10px;border-radius:999px;background:rgba(154,168,199,.15);color:var(--muted)}
+.mcard.lv2 .lvl{background:rgba(108,92,231,.2);color:var(--brand2)}
+.mcard.lv3 .lvl{background:rgba(39,210,191,.18);color:var(--accent)}
+.micon{font-size:46px;line-height:1;margin-top:4px}
+.mname{font-size:21px;font-weight:700}
+.mrole{font-size:14px;color:var(--brand2)}
+.mdesc{font-size:13.5px;color:var(--muted);line-height:1.7}
+.mex{margin-top:auto;font-size:12.5px;padding:10px 14px;border-radius:10px;background:var(--panel2);color:var(--text);line-height:1.6;border:1px solid var(--line)}
+.mex b{color:var(--accent)}
+.mcard.lv3{border-color:rgba(39,210,191,.5);box-shadow:0 0 36px rgba(39,210,191,.14);animation:glow 3.2s ease-in-out infinite}
+.mcard.lv3 .micon{animation:floaty 3s ease-in-out infinite}
+.arrow{font-size:30px;color:var(--muted);align-self:center;opacity:.6}
+.loopwrap{display:flex;flex-direction:column;align-items:center;gap:10px;width:100%;max-width:920px}
+.looprow{display:flex;align-items:center;justify-content:center;gap:6px;flex-wrap:wrap}
+.lstep{width:108px;padding:14px 8px;background:var(--panel);border:1px solid var(--line);border-radius:14px;text-align:center;display:flex;flex-direction:column;gap:5px}
+.lstep .n{font-size:11px;color:var(--muted)}
+.lstep .ic{font-size:26px}
+.lstep .lb{font-size:13.5px;font-weight:700}
+.lstep.beat{animation:rise .7s cubic-bezier(.2,.7,.3,1) both,loopBeat 6s infinite;animation-delay:var(--d,0s),calc(1.6s + var(--i)*1.2s)}
+@keyframes loopBeat{0%,16%{box-shadow:0 0 22px var(--glow,rgba(108,92,231,.65));border-color:var(--glowb,var(--brand2))}17%,100%{box-shadow:none;border-color:var(--line)}}
+.larr{color:var(--muted);font-size:20px;opacity:.55}
+.done{padding:14px 18px;border-radius:14px;background:rgba(39,210,191,.12);border:1px solid rgba(39,210,191,.5);color:var(--accent);font-weight:700;font-size:15px;display:flex;align-items:center;gap:8px;animation:glow 2.4s ease-in-out infinite}
+.retwrap{width:100%;height:130px;position:relative}
+.retwrap svg{width:100%;height:100%;overflow:visible}
+.retflow{stroke:var(--brand2);stroke-width:2.5;fill:none;stroke-dasharray:8 8;animation:flow 1s linear infinite}
+@keyframes flow{to{stroke-dashoffset:-16}}
+.retlbl{position:absolute;left:50%;bottom:6px;transform:translateX(-50%);font-size:13px;color:var(--brand2);background:rgba(108,92,231,.14);padding:6px 16px;border-radius:999px;border:1px solid rgba(108,92,231,.4);white-space:nowrap}
+.cmp{display:flex;align-items:stretch;justify-content:center;gap:44px;flex-wrap:wrap;width:100%;max-width:900px;position:relative}
+.ccard{flex:1;min-width:280px;max-width:400px;padding:26px 22px 20px;border-radius:20px;display:flex;flex-direction:column;gap:12px;text-align:left;position:relative;overflow:hidden}
+.ccard.left{background:linear-gradient(160deg,rgba(108,92,231,.18),var(--panel));border:1px solid rgba(108,92,231,.45)}
+.ccard.right{background:linear-gradient(160deg,rgba(39,210,191,.15),var(--panel));border:1px solid rgba(39,210,191,.45)}
+.ctop{display:flex;align-items:center;gap:14px}
+.cicon{font-size:44px}
+.ctitle{font-size:22px;font-weight:700}
+.csub{font-size:14px;color:var(--muted)}
+.cfeat{list-style:none;display:flex;flex-direction:column;gap:9px;margin-top:4px}
+.cfeat li{font-size:14px;line-height:1.6;padding-left:22px;position:relative}
+.cfeat li::before{content:"✓";position:absolute;left:0;font-weight:700}
+.ccard.left .cfeat li::before{color:var(--brand2)}
+.ccard.right .cfeat li::before{color:var(--accent)}
+.cfor{margin-top:auto;padding-top:12px;border-top:1px solid var(--line);font-size:13.5px}
+.ccard.left .cfor b{color:var(--brand2)}
+.ccard.right .cfor b{color:var(--accent)}
+.vsbadge{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);width:54px;height:54px;border-radius:50%;background:var(--bg);border:2px solid var(--line);display:flex;align-items:center;justify-content:center;font-weight:800;font-size:15px;color:var(--muted);z-index:2}
+.ccard.left{animation:slideInL .8s cubic-bezier(.2,.7,.3,1) both;animation-delay:.3s}
+.ccard.right{animation:slideInR .8s cubic-bezier(.2,.7,.3,1) both;animation-delay:.45s}
+@keyframes slideInL{from{opacity:0;transform:translateX(-40px) rotate(-2deg)}to{opacity:1;transform:none}}
+@keyframes slideInR{from{opacity:0;transform:translateX(40px) rotate(2deg)}to{opacity:1;transform:none}}
+.parts{display:flex;gap:16px;flex-wrap:wrap;justify-content:center;width:100%;max-width:900px}
+.pcard{flex:1;min-width:170px;max-width:200px;padding:26px 14px 18px;background:var(--panel);border:1px solid var(--line);border-radius:16px;display:flex;flex-direction:column;align-items:center;gap:8px;text-align:center;position:relative}
+.pno{position:absolute;top:-13px;left:50%;transform:translateX(-50%);width:28px;height:28px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-weight:800;font-size:14px;color:#fff}
+.pcard.c1 .pno{background:var(--brand)}
+.pcard.c2 .pno{background:var(--brand2)}
+.pcard.c3 .pno{background:var(--accent)}
+.pcard.c4 .pno{background:var(--ok)}
+.pcard.c1{border-color:rgba(108,92,231,.4)}
+.pcard.c2{border-color:rgba(139,123,255,.4)}
+.pcard.c3{border-color:rgba(39,210,191,.4)}
+.pcard.c4{border-color:rgba(46,213,115,.4)}
+.picon{font-size:32px}
+.ptitle{font-size:18px;font-weight:700}
+.psub{font-size:13px;color:var(--muted);line-height:1.6}
+.promptbox{width:100%;max-width:860px;background:var(--panel2);border:1px solid var(--line);border-radius:14px;padding:16px 22px;text-align:left;font-size:14.5px;line-height:2}
+.promptbox .seg{display:block;border-radius:6px;padding:2px 8px}
+.promptbox .seg b{font-size:13px;margin-right:6px}
+.promptbox .s1 b{color:var(--brand)}
+.promptbox .s2 b{color:var(--brand2)}
+.promptbox .s3 b{color:var(--accent)}
+.promptbox .s4 b{color:var(--ok)}
+.layercards{display:flex;gap:22px;flex-wrap:wrap;justify-content:center;width:100%;max-width:880px}
+.lcard{flex:1;min-width:300px;max-width:420px;padding:28px 24px 22px;border-radius:20px;display:flex;flex-direction:column;gap:12px;text-align:left;position:relative}
+.lcard.one{background:linear-gradient(160deg,rgba(108,92,231,.16),var(--panel));border:1px solid rgba(108,92,231,.4)}
+.lcard.two{background:linear-gradient(160deg,rgba(39,210,191,.13),var(--panel));border:1px solid rgba(39,210,191,.4)}
+.ltop{display:flex;align-items:center;gap:14px}
+.lico{font-size:42px}
+.lttl{font-size:22px;font-weight:700}
+.lsub{font-size:14px;color:var(--muted)}
+.ldesc{font-size:14px;line-height:1.8}
+.ldesc b{color:var(--brand2)}
+.lcard.two .ldesc b{color:var(--accent)}
+.lex{margin-top:auto;background:var(--panel2);border:1px solid var(--line);border-radius:10px;padding:12px 16px;font-size:13px;line-height:1.7}
+.ltag{display:inline-block;font-size:12px;padding:4px 12px;border-radius:999px;background:rgba(39,210,191,.15);color:var(--accent);margin-top:2px}
+.beltwrap{display:flex;flex-direction:column;align-items:center;gap:14px;width:100%;max-width:880px}
+.agentbelt{display:flex;align-items:center;gap:14px;padding:14px 30px;background:var(--panel);border:1px solid rgba(108,92,231,.45);border-radius:999px}
+.agentbelt .ai{font-size:32px}
+.agentbelt .belt-txt{font-size:16px;font-weight:700}
+.belt{width:100%;height:14px;background:linear-gradient(90deg,#6C5CE7,#8B7BFF,#27D2BF);border-radius:7px;position:relative;overflow:hidden;box-shadow:0 4px 16px rgba(108,92,231,.28)}
+.belt::after{content:"";position:absolute;top:0;left:-30%;width:30%;height:100%;background:linear-gradient(90deg,transparent,rgba(255,255,255,.5),transparent);animation:shine 2.6s linear infinite}
+@keyframes shine{to{left:130%}}
+.tools{display:flex;gap:16px;flex-wrap:wrap;justify-content:center}
+.tcard{width:168px;padding:18px 12px 12px;background:var(--panel);border:1px solid var(--line);border-radius:16px;display:flex;flex-direction:column;align-items:center;gap:6px;text-align:center;position:relative}
+.tcard::before{content:"";position:absolute;top:-10px;left:50%;transform:translateX(-50%);width:3px;height:14px;background:var(--line)}
+.ticon{font-size:30px}
+.tttl{font-size:15px;font-weight:700}
+.tsub{font-size:12px;color:var(--muted);line-height:1.5}
+.tperm{font-size:11px;margin-top:auto;padding-top:8px;border-top:1px solid var(--line);width:100%}
+.tperm.ro{color:var(--accent)}
+.tperm.rw{color:#EFAA17}
+.rxtable{width:100%;max-width:880px;display:flex;flex-direction:column;gap:11px}
+.rxrow{display:flex;align-items:stretch;gap:12px;background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:14px 18px}
+.rxcell{flex:1;display:flex;flex-direction:column;gap:5px}
+.rxcell.sym{flex:0 0 28%}
+.rxcell.cause{flex:0 0 22%}
+.rxcell.fix{flex:1}
+.rxlabel{font-size:11px;font-weight:700;letter-spacing:1px}
+.rxcell.sym .rxlabel{color:#FF6B5E}
+.rxcell.cause .rxlabel{color:var(--muted)}
+.rxcell.fix .rxlabel{color:var(--ok)}
+.rxtext{font-size:13.5px;line-height:1.55}
+.rxcell.cause .rxtext{color:var(--muted)}
+.rxcell.fix .rxtext{color:var(--accent)}
+.stairs{display:flex;align-items:flex-end;justify-content:center;gap:16px;width:100%;max-width:880px;height:300px}
+.stair{flex:1;max-width:200px;border-radius:16px 16px 0 0;padding:20px 12px 14px;display:flex;flex-direction:column;align-items:center;gap:8px;text-align:center;position:relative;justify-content:flex-start}
+.stair.s1{height:54%;background:linear-gradient(180deg,rgba(108,92,231,.28),var(--panel));border:1px solid rgba(108,92,231,.45)}
+.stair.s2{height:68%;background:linear-gradient(180deg,rgba(139,123,255,.24),var(--panel));border:1px solid rgba(139,123,255,.42)}
+.stair.s3{height:84%;background:linear-gradient(180deg,rgba(39,210,191,.22),var(--panel));border:1px solid rgba(39,210,191,.42)}
+.stair.s4{height:96%;background:linear-gradient(180deg,rgba(46,213,115,.18),var(--panel));border:1px solid rgba(46,213,115,.4)}
+.sico{font-size:34px}
+.sttl{font-size:17px;font-weight:700}
+.sdesc{font-size:12.5px;color:var(--muted);line-height:1.55}
+.sbadge{position:absolute;bottom:-13px;left:50%;transform:translateX(-50%);font-size:11px;padding:4px 12px;border-radius:999px;white-space:nowrap;font-weight:700}
+.stair.s1 .sbadge{background:rgba(108,92,231,.22);color:var(--brand2)}
+.stair.s2 .sbadge{background:rgba(139,123,255,.22);color:#B5A9FF}
+.stair.s3 .sbadge{background:rgba(39,210,191,.18);color:var(--accent)}
+.stair.s4 .sbadge{background:rgba(239,170,23,.2);color:#EFAA17}
+.twocol{display:flex;gap:22px;flex-wrap:wrap;justify-content:center;width:100%;max-width:900px}
+.colcard{flex:1;min-width:320px;max-width:430px;padding:24px 22px;border-radius:18px;display:flex;flex-direction:column;gap:14px;text-align:left}
+.colcard.red{background:linear-gradient(160deg,rgba(255,107,94,.14),var(--panel));border:1px solid rgba(255,107,94,.42)}
+.colcard.green{background:linear-gradient(160deg,rgba(46,213,115,.13),var(--panel));border:1px solid rgba(46,213,115,.42)}
+.colhead{display:flex;align-items:center;gap:10px}
+.colhead .ch-ico{font-size:28px}
+.colhead .ch-ttl{font-size:20px;font-weight:700}
+.colist{list-style:none;display:flex;flex-direction:column;gap:11px}
+.colist li{font-size:14px;line-height:1.65;padding-left:26px;position:relative}
+.colcard.red .colist li::before{content:"🚫";position:absolute;left:0;top:0}
+.colcard.green .colist li::before{content:"☑";position:absolute;left:0;top:0;color:var(--ok);font-weight:700;font-size:16px}
+.colcard.red .colist li b{color:#FF8A80}
+.colcard.green .colist li b{color:var(--accent)}
+.qa{font-size:clamp(60px,10vw,130px);font-weight:800;letter-spacing:6px;line-height:1}
+.qa .grad{background:linear-gradient(90deg,#8B7BFF,#27D2BF);-webkit-background-clip:text;background-clip:text;color:transparent}
+.closeline{font-size:clamp(18px,2.4vw,28px);color:var(--muted);max-width:720px;line-height:1.6}
+.takeaways{display:flex;gap:12px;flex-wrap:wrap;justify-content:center;max-width:780px}
+.take{padding:10px 20px;border-radius:999px;background:var(--panel);border:1px solid var(--line);font-size:14px}
+.ask{font-size:16px;color:var(--accent);margin-top:4px}
+/* ===== P3 三位主角名片卡 ===== */
+.intro3{display:flex;align-items:stretch;justify-content:center;gap:22px;flex-wrap:wrap;width:100%;max-width:1080px}
+.introc{flex:1;min-width:300px;max-width:320px;background:var(--panel);border:1px solid var(--line);border-radius:22px;padding:28px 22px 22px;display:flex;flex-direction:column;gap:12px;text-align:left;position:relative;overflow:hidden}
+.introc::before{content:"";position:absolute;top:0;left:0;right:0;height:5px}
+.introc.vscode::before{background:linear-gradient(90deg,#6C5CE7,#8B7BFF)}
+.introc.dsh::before{background:linear-gradient(90deg,#27D2BF,#2ED573)}
+.introc.hermes::before{background:linear-gradient(90deg,#FF8A5C,#FFB84D)}
+.introc .itop{display:flex;align-items:center;gap:14px}
+.introc .iico{font-size:52px;line-height:1}
+.introc .itag{display:inline-block;font-size:12px;font-weight:700;padding:4px 12px;border-radius:999px;letter-spacing:1px}
+.introc.vscode .itag{background:rgba(108,92,231,.2);color:var(--brand2)}
+.introc.dsh .itag{background:rgba(39,210,191,.18);color:var(--accent)}
+.introc.hermes .itag{background:rgba(255,138,92,.2);color:#FFB84D}
+.introc .iname{font-size:22px;font-weight:800}
+.introc .iby{font-size:13px;color:var(--muted)}
+.introc .iby b{color:var(--text)}
+.introc .iline{font-size:15px;color:var(--brand2);font-weight:700;line-height:1.6}
+.introc.hermes .iline{color:#FFB84D}
+.introc .ifacts{list-style:none;display:flex;flex-direction:column;gap:8px;margin-top:4px}
+.introc .ifacts li{font-size:14.5px;line-height:1.7;color:var(--text);padding-left:22px;position:relative}
+.introc .ifacts li::before{content:"▸";position:absolute;left:0;color:var(--muted);font-weight:700}
+.introc.vscode .ifacts li::before{color:var(--brand2)}
+.introc.dsh .ifacts li::before{color:var(--accent)}
+.introc.hermes .ifacts li::before{color:#FFB84D}
+.introc .ifacts li b{color:var(--accent)}
+.introc .ifoot{margin-top:auto;padding-top:12px;border-top:1px solid var(--line);font-size:13.5px}
+.introc .ifoot span{color:var(--muted)}
+.introc .ifoot b{color:var(--text)}
+.introc.vscode{animation:slideInL .7s cubic-bezier(.2,.7,.3,1) both;animation-delay:.3s}
+.introc.dsh{animation:rise .7s cubic-bezier(.2,.7,.3,1) both;animation-delay:.5s}
+.introc.hermes{animation:slideInR .7s cubic-bezier(.2,.7,.3,1) both;animation-delay:.7s}
+/* ===== P4 VS Code Agent 运行架构 ===== */
+.arch{display:flex;flex-direction:column;align-items:center;gap:0;width:100%;max-width:760px}
+.archzone{width:100%;border-radius:20px;padding:22px 26px;position:relative;text-align:left}
+.archcloud{background:linear-gradient(160deg,rgba(108,92,231,.18),var(--panel));border:1px solid rgba(108,92,231,.5)}
+.archlocal{background:linear-gradient(160deg,rgba(39,210,191,.14),var(--panel));border:1px solid rgba(39,210,191,.5)}
+.archzhead{display:flex;align-items:center;gap:12px;margin-bottom:10px}
+.archzico{font-size:34px}
+.archzttl{font-size:21px;font-weight:800}
+.archzsub{font-size:13px;color:var(--muted)}
+.archzrole{margin-left:auto;font-size:14px;font-weight:700;padding:5px 14px;border-radius:999px;background:rgba(108,92,231,.2);color:var(--brand2)}
+.archlocal .archzrole{background:rgba(39,210,191,.18);color:var(--accent)}
+.archtags{display:flex;gap:8px;flex-wrap:wrap}
+.archtag{font-size:13px;padding:6px 14px;border-radius:999px;background:var(--panel2);border:1px solid var(--line)}
+.archcloud .archtag{border-color:rgba(108,92,231,.35);color:var(--brand2)}
+.archlocal .archtag{border-color:rgba(39,210,191,.35);color:var(--accent)}
+.archpipe{width:70px;height:68px;position:relative;margin:2px 0}
+.archpipe::before,.archpipe::after{content:"";position:absolute;left:50%;width:3px;transform:translateX(-50%)}
+.archpipe::before{top:0;bottom:50%;background:linear-gradient(180deg,var(--brand2),var(--accent))}
+.archpipe::after{top:50%;bottom:0;background:linear-gradient(180deg,var(--accent),var(--brand2))}
+.archpipe .up{position:absolute;top:6px;left:50%;transform:translateX(-50%);font-size:11px;color:var(--brand2);background:var(--bg);padding:2px 8px;border-radius:6px;white-space:nowrap;font-weight:700}
+.archpipe .down{position:absolute;bottom:6px;left:50%;transform:translateX(-50%);font-size:11px;color:var(--accent);background:var(--bg);padding:2px 8px;border-radius:6px;white-space:nowrap;font-weight:700}
+.archpipe .dot{position:absolute;left:50%;width:10px;height:10px;border-radius:50%;transform:translateX(-50%);animation:pulseDot 2.4s ease-in-out infinite}
+.archpipe .dot.d1{top:4px;background:var(--brand2);box-shadow:0 0 14px var(--brand2)}
+.archpipe .dot.d2{bottom:4px;background:var(--accent);box-shadow:0 0 14px var(--accent);animation-delay:1.2s}
+@keyframes pulseDot{0%,100%{opacity:.25}50%{opacity:1}}
+.journey{display:flex;align-items:center;justify-content:center;gap:5px;flex-wrap:wrap;width:100%;max-width:900px;margin-top:4px}
+.jstep{flex:1;min-width:118px;max-width:138px;padding:13px 8px;background:var(--panel);border:1px solid var(--line);border-radius:12px;text-align:center;display:flex;flex-direction:column;gap:5px}
+.jstep .jn{font-size:11px;color:var(--muted)}
+.jstep .jic{font-size:26px}
+.jstep .jlb{font-size:13.5px;font-weight:700}
+.jstep.beat{animation:rise .7s cubic-bezier(.2,.7,.3,1) both,loopBeat 6s infinite;animation-delay:var(--d,0s),calc(2.3s + var(--i)*1s)}
+.jarr{color:var(--muted);font-size:20px;opacity:.55}
+/* ===== P7 dsh 运行架构 ===== */
+.dshwrap{display:flex;align-items:stretch;justify-content:center;gap:24px;width:100%;max-width:1020px;text-align:left}
+.dshchain{flex:1.25;display:flex;flex-direction:column;align-items:stretch;gap:0;min-width:420px}
+.dshlayer{border-radius:18px;padding:16px 20px;position:relative;background:var(--panel);border:1px solid var(--line)}
+.dshlayer.hub{border-color:rgba(108,92,231,.55);box-shadow:0 0 34px rgba(108,92,231,.14)}
+.dshlayer.brain{border-color:rgba(39,210,191,.55);box-shadow:0 0 34px rgba(39,210,191,.12)}
+.dshlhead{display:flex;align-items:center;gap:12px}
+.dshlico{font-size:36px}
+.dshlttl{font-size:20px;font-weight:800}
+.dshlsub{font-size:13px;color:var(--muted)}
+.dshlrole{margin-left:auto;font-size:14px;font-weight:700;padding:5px 14px;border-radius:999px;background:rgba(154,168,199,.14);color:var(--muted);white-space:nowrap}
+.dshlayer.hub .dshlrole{background:rgba(108,92,231,.2);color:var(--brand2)}
+.dshlayer.brain .dshlrole{background:rgba(39,210,191,.18);color:var(--accent)}
+.dshtags{display:flex;gap:8px;flex-wrap:wrap;margin-top:10px}
+.dshtag{font-size:13px;padding:5px 13px;border-radius:999px;background:var(--panel2);border:1px solid var(--line)}
+.dshlayer.hub .dshtag{border-color:rgba(108,92,231,.35);color:var(--brand2)}
+.dshlayer.brain .dshtag{border-color:rgba(39,210,191,.35);color:var(--accent)}
+.dshdown{height:40px;display:flex;align-items:center;justify-content:center;position:relative}
+.dshdown::before{content:"";position:absolute;top:4px;bottom:4px;left:50%;width:3px;transform:translateX(-50%);background:linear-gradient(180deg,var(--brand2),var(--accent));border-radius:2px}
+.dshdown span{position:relative;z-index:1;font-size:18px;background:var(--bg);padding:1px 9px;border-radius:999px;border:1px solid var(--line);color:var(--muted);font-weight:700}
+.dshtraj{flex:1;min-width:330px;max-width:400px;background:#0A101F;border:1px solid rgba(39,210,191,.4);border-radius:18px;display:flex;flex-direction:column;overflow:hidden;box-shadow:0 0 40px rgba(39,210,191,.1)}
+.trajhead{display:flex;align-items:center;gap:10px;padding:12px 16px;background:rgba(39,210,191,.08);border-bottom:1px solid rgba(39,210,191,.25)}
+.recdot{width:11px;height:11px;border-radius:50%;background:#FF5A5A;animation:recBlink 1.2s ease-in-out infinite;box-shadow:0 0 12px rgba(255,90,90,.7)}
+@keyframes recBlink{0%,100%{opacity:1}50%{opacity:.25}}
+.trajhead .tt{font-size:16px;font-weight:800;color:var(--accent)}
+.trajhead .te{margin-left:auto;font-size:12px;color:var(--muted);font-family:Consolas,monospace}
+.tlogs{padding:12px 14px;display:flex;flex-direction:column;gap:8px;flex:1}
+.tlog{display:flex;align-items:center;gap:9px;font-size:14px;padding:9px 12px;border-radius:10px;background:var(--panel);border:1px solid var(--line);opacity:.35;animation:trajBeat 5s infinite;animation-delay:calc(var(--i)*1s)}
+@keyframes trajBeat{0%,4%{opacity:.35;transform:none;border-color:var(--line)}8%,20%{opacity:1;transform:translateX(4px);border-color:var(--accent);box-shadow:0 0 18px rgba(39,210,191,.25)}24%,96%{opacity:.75;transform:none;border-color:var(--line);box-shadow:none}100%{opacity:.35}}
+.tlog .tic{font-size:17px}
+.tlog .ttxt{line-height:1.5}
+.tlog .tok{margin-left:auto;font-size:12px;color:var(--ok);font-weight:700;white-space:nowrap}
+/* ===== P8 三方对比总表 ===== */
+.c3t{display:grid;grid-template-columns:118px repeat(3,1fr);gap:10px;width:100%;max-width:1040px;text-align:left}
+.c3h{padding:13px 14px;border-radius:14px;font-size:17px;font-weight:800;display:flex;align-items:center;gap:9px;background:var(--panel);border:1px solid var(--line)}
+.c3h .hico{font-size:24px}
+.c3h.h1{border-color:rgba(108,92,231,.55);color:var(--brand2)}
+.c3h.h2{border-color:rgba(39,210,191,.55);color:var(--accent)}
+.c3h.h3{border-color:rgba(255,138,92,.55);color:#FFB84D}
+.c3rl{display:flex;align-items:center;justify-content:flex-end;font-size:14px;font-weight:700;color:var(--muted);padding-right:4px;text-align:right}
+.c3c{padding:12px 14px;border-radius:12px;background:var(--panel);border:1px solid var(--line);font-size:15px;line-height:1.55;display:flex;align-items:center}
+.c3c b{color:var(--text)}
+.c3c.hl1{border-color:rgba(108,92,231,.3)}
+.c3c.hl2{border-color:rgba(39,210,191,.3)}
+.c3c.hl3{border-color:rgba(255,138,92,.3)}
+.c3c.good{color:var(--ok);font-weight:700}
+.c3c.bad{color:var(--muted)}
+.c3c.mid{color:var(--brand2)}
+/* ===== Hermes 运行架构 ===== */
+.hwrap{display:flex;gap:14px;width:100%;max-width:1080px;align-items:stretch}
+.hcol{flex:1;background:var(--panel);border:1px solid var(--line);border-radius:16px;padding:16px 14px;display:flex;flex-direction:column;gap:10px}
+.hcol.hub{flex:1.35;border-color:rgba(255,138,92,.5);box-shadow:0 0 30px rgba(255,138,92,.12);animation:rise .7s cubic-bezier(.2,.7,.3,1) both,hubGlow 3.2s ease-in-out infinite;animation-delay:var(--d,0s)}
+@keyframes hubGlow{0%,100%{box-shadow:0 0 26px rgba(255,138,92,.16)}50%{box-shadow:0 0 52px rgba(255,138,92,.34)}}
+.hhead{display:flex;align-items:center;gap:10px}
+.hhead .hico{font-size:32px}
+.hhead .httl{font-size:17px;font-weight:800}
+.hhead .hsub{font-size:12.5px;color:var(--muted)}
+.hrole{margin-left:auto;font-size:12px;font-weight:800;color:#FFB84D;background:rgba(255,138,92,.12);border:1px solid rgba(255,138,92,.4);padding:3px 10px;border-radius:999px;white-space:nowrap}
+.hmem{display:flex;flex-direction:column;gap:8px;margin-top:2px}
+.hmemchip{display:flex;align-items:center;gap:9px;font-size:13.5px;padding:9px 11px;border-radius:10px;background:var(--panel2);border:1px solid var(--line);opacity:.45;animation:hmemGlow 6s infinite;animation-delay:calc(var(--i)*1.2s)}
+.hmemchip .mi{font-size:19px}
+.hmemchip b{color:#FFB84D}
+@keyframes hmemGlow{0%,12%{opacity:1;border-color:rgba(255,138,92,.7);box-shadow:0 0 16px rgba(255,138,92,.28)}16%,100%{opacity:.45;border-color:var(--line);box-shadow:none}}
+.htool{display:flex;align-items:center;gap:9px;font-size:13.5px;padding:9px 11px;border-radius:10px;background:var(--panel2);border:1px solid var(--line)}
+.htool .ti{font-size:19px}
+.harrow{align-self:center;display:flex;flex-direction:column;align-items:center;gap:2px;color:var(--muted);font-size:12px;font-weight:700;flex:0 0 auto}
+.harrow .ai{font-size:22px;color:#FFB84D;animation:pulse 1.6s infinite}
+.jstep.hbeat{--glow:rgba(255,138,92,.6);--glowb:#FFB84D}
+/* ===== Claude Code 与 Codex 图解 ===== */
+.duo{display:flex;gap:18px;width:100%;max-width:1080px;align-items:stretch}
+.dcard{flex:1;background:var(--panel);border:1px solid var(--line);border-radius:16px;padding:16px;display:flex;flex-direction:column;gap:11px}
+.dcard.claude{border-color:rgba(255,107,107,.5);box-shadow:0 0 26px rgba(255,107,107,.10)}
+.dcard.codex{border-color:rgba(92,168,255,.5);box-shadow:0 0 26px rgba(92,168,255,.10)}
+.dhead{display:flex;align-items:center;gap:10px}
+.dhead .dico{font-size:32px}
+.dhead .dttl{font-size:17.5px;font-weight:800}
+.dhead .dsub{font-size:12.5px;color:var(--muted)}
+.dtag{margin-left:auto;font-size:12px;font-weight:800;padding:3px 10px;border-radius:999px;white-space:nowrap}
+.dcard.claude .dtag{color:#FF8A8A;background:rgba(255,107,107,.12);border:1px solid rgba(255,107,107,.4)}
+.dcard.codex .dtag{color:#8FC0FF;background:rgba(92,168,255,.12);border:1px solid rgba(92,168,255,.4)}
+.term{background:#0A0F1E;border:1px solid rgba(154,168,199,.25);border-radius:10px;padding:11px 13px;font-family:Consolas,'Courier New',monospace;font-size:13px;line-height:1.8;color:#C9D6F2}
+.term .tp{color:#FF8A8A;font-weight:700}
+.term .tok{color:#7BE3A0;font-weight:700}
+.term .tdim{color:#8A96B5}
+.tcursor{display:inline-block;width:8px;height:14px;background:#7BE3A0;vertical-align:-2px;margin-left:3px;animation:blink 1s steps(1) infinite}
+@keyframes blink{50%{opacity:0}}
+.farm{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
+.fcell{padding:10px 4px;border-radius:10px;background:var(--panel2);border:1px solid var(--line);text-align:center;font-size:12.5px;font-weight:700;color:var(--muted);opacity:.5;animation:farmPulse 4.8s infinite;animation-delay:calc(var(--i)*.8s)}
+.fcell b{color:var(--text)}
+@keyframes farmPulse{0%,12%{opacity:1;border-color:rgba(92,168,255,.75);box-shadow:0 0 14px rgba(92,168,255,.3);color:var(--text)}16%,100%{opacity:.5;border-color:var(--line);box-shadow:none}}
+.dfeat{display:flex;flex-direction:column;gap:7px;font-size:13.5px}
+.dfeat .df{display:flex;gap:8px;align-items:flex-start}
+.dfeat .df::before{content:"▸";color:var(--muted)}
+.dmap{margin-top:auto;font-size:13px;line-height:1.55;padding:9px 11px;border-radius:10px;background:rgba(232,238,252,.05);border:1px dashed var(--line);color:var(--muted)}
+.dmap b{color:var(--text)}
+/* ===== 实战案例时间线 ===== */
+.tl{display:flex;flex-direction:column;gap:12px;width:100%;max-width:1060px}
+.tlrow{display:flex;align-items:center;gap:16px;background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:13px 18px;animation:rise .7s cubic-bezier(.2,.7,.3,1) both,tlGlow 9s infinite;animation-delay:var(--d,0s),calc(1.5s + var(--i)*1.9s)}
+.tlrow .ttime{flex:0 0 92px;font-size:16.5px;font-weight:800;font-family:Consolas,monospace;border-right:1px dashed var(--line);padding-right:12px;text-align:right;color:var(--text)}
+.tlrow .twho{flex:0 0 190px;font-size:15.5px;font-weight:800;display:flex;align-items:center;gap:8px}
+.tlrow .twhat{flex:1;font-size:14.5px;line-height:1.65;color:var(--muted)}
+.tlrow .tres{flex:0 0 auto;font-size:12.5px;font-weight:800;padding:5px 12px;border-radius:999px;white-space:nowrap}
+.tlrow.v{--glowc:rgba(139,123,255,.5);border-left:3px solid rgba(139,123,255,.85)}.tlrow.v .twho{color:#B5A9FF}.tlrow.v .tres{color:#B5A9FF;background:rgba(139,123,255,.14)}
+.tlrow.d{--glowc:rgba(39,210,191,.45);border-left:3px solid rgba(39,210,191,.85)}.tlrow.d .twho{color:var(--accent)}.tlrow.d .tres{color:var(--accent);background:rgba(39,210,191,.12)}
+.tlrow.h{--glowc:rgba(255,138,92,.45);border-left:3px solid rgba(255,138,92,.85)}.tlrow.h .twho{color:#FFB84D}.tlrow.h .tres{color:#FFB84D;background:rgba(255,138,92,.12)}
+@keyframes tlGlow{0%,5%{box-shadow:0 0 26px var(--glowc,rgba(139,123,255,.35))}9%,100%{box-shadow:none}}
+@media (prefers-reduced-motion:reduce){.rv,.pop{animation:none;opacity:1;transform:none}.orb,.kicker .dot,.fcard.hot .ficon,.mcard.lv3,.mcard.lv3 .micon,.lstep.beat,.done,.retflow,.ccard.left,.ccard.right,.belt::after,.introc.vscode,.introc.dsh,.introc.hermes,.jstep.beat,.archpipe .dot,.tlog,.recdot,.hcol.hub,.harrow .ai,.hmemchip,.fcell,.tlrow,.tcursor{animation:none}.tlog{opacity:1}.hmemchip,.fcell{opacity:1}}
+#bar{position:fixed;left:0;top:0;height:3px;width:0;background:linear-gradient(90deg,var(--brand),var(--accent));z-index:9;transition:width .3s}
+#hud{position:fixed;right:20px;bottom:16px;display:flex;align-items:center;gap:10px;z-index:9}
+#hud button{width:36px;height:36px;border-radius:50%;border:1px solid var(--line);background:rgba(20,31,56,.85);color:var(--text);font-size:16px;cursor:pointer}
+#hud button:hover{border-color:var(--brand2);color:var(--brand2)}
+#cur{color:var(--muted);font-size:13px;min-width:48px;text-align:center}
+#hint{position:fixed;left:20px;bottom:16px;color:var(--muted);font-size:12px;opacity:.7;z-index:9}
+.notes{display:none}
+body.notes .notes{display:block;position:fixed;left:50%;transform:translateX(-50%);bottom:56px;max-width:820px;background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:14px 18px;font-size:14px;line-height:1.7;z-index:9;box-shadow:0 10px 30px rgba(0,0,0,.4)}
+</style>
+</head>
+<body>
+<div id="bar"></div>
+<main id="deck">
+  <section class="slide active">
+    <div class="orb a"></div>
+    <div class="orb b"></div>
+    <div class="kicker rv" style="--d:.05s"><span class="dot"></span>经验分享 · 实战向</div>
+    <h1 class="rv" style="--d:.2s">AI 编程工具<br>到底<span class="grad">怎么用</span>？</h1>
+    <p class="sub rv" style="--d:.4s">写给刚接触 AI 的我们 —— 不堆概念，现场实操</p>
+    <div class="chips rv" style="--d:.6s">
+      <span class="chip demo">✅ VS Code + Copilot · 现场演示</span>
+      <span class="chip demo">✅ DeepSeek Harness · 现场演示</span>
+      <span class="chip dim">👀 Claude Code / Codex · 后文另有图解</span>
+    </div>
+    <p class="meta rv" style="--d:.8s">分享人：____ · 2026-09</p>
+    <div class="notes">开场白：今天不谈大道理，只讲两件事：一是这些工具分别是什么、怎么选；二是怎么把它们用到咱们工厂的实际工作里。全程用现场演示说话，每一步大家都看得到。</div>
+  </section>
+  <section class="slide">
+    <div class="kicker rv" style="--d:.05s">核心公式 · 一切工具的底层逻辑</div>
+    <h2 class="rv" style="--d:.15s">一个公式，看懂<span class="grad">所有</span>AI 编程工具</h2>
+    <div class="formula">
+      <div class="fcard rv" style="--d:.3s">
+        <div class="ficon">🧠</div>
+        <div class="fname">大脑</div>
+        <div class="fdesc">模型，负责「想」<br>理解需求 · 生成代码 · 做决策</div>
+        <div class="ftag">GPT / DeepSeek</div>
+      </div>
+      <div class="fop pop" style="--d:.5s">+</div>
+      <div class="fcard rv" style="--d:.65s">
+        <div class="ficon">🦾</div>
+        <div class="fname">手脚</div>
+        <div class="fdesc">外壳 Harness，负责「干」<br>读写文件 · 跑命令 · 试错重来</div>
+        <div class="ftag">VS Code / dsh</div>
+      </div>
+      <div class="fop pop" style="--d:.85s">=</div>
+      <div class="fcard hot rv" style="--d:1s">
+        <div class="ficon">🤖</div>
+        <div class="fname">AI 编程工具</div>
+        <div class="fdesc">一个会自己<br>反复试错干活的实习生</div>
+        <div class="ftag">Copilot / Claude Code / Codex…</div>
+      </div>
+    </div>
+    <div class="tipbar rv" style="--d:1.25s">💡 选工具，本质是在选「手脚」：大脑就那几家，外壳决定它能不能真的替你动手干活</div>
+    <div class="notes">讲稿：给大家一个万能公式：AI 编程工具 = 大脑 + 手脚。大脑就是模型，负责「想」；手脚就是外壳，英文叫 Harness，负责「干」。这正是 DeepSeek 官方的说法：Agent = Model + Harness。工具五花八门，但大脑其实就那几家，真正的差别在外壳。今天重点看两个外壳：VS Code 里的 Copilot，和 DeepSeek 自家的 dsh。</div>
+  </section>
+  <section class="slide">
+    <div class="kicker rv" style="--d:.05s">先认识三位主角 · 它们到底是什么</div>
+    <h2 class="rv" style="--d:.15s">三个工具，<span class="grad">三种身份</span></h2>
+    <div class="intro3">
+      <div class="introc vscode">
+        <div class="itop"><div class="iico">💻</div></div>
+        <span class="itag">住在编辑器里</span>
+        <div class="iname">VS Code + Copilot Agent</div>
+        <div class="iby"><b>微软</b>出品 · 我们正在用</div>
+        <div class="iline">你的副驾驶：人在电脑前，它帮你干活</div>
+        <ul class="ifacts">
+          <li>装在 VS Code 里，跟着你写代码</li>
+          <li>大脑在云端，手脚在你的电脑上</li>
+          <li>对话结束，<b>基本就忘</b>了（无持久记忆）</li>
+        </ul>
+        <div class="ifoot"><span>怎么用 →</span> 打开 VS Code，Ctrl+I 叫它出来</div>
+      </div>
+      <div class="introc dsh">
+        <div class="itop"><div class="iico">🛠️</div></div>
+        <span class="itag">网页工作台</span>
+        <div class="iname">DeepSeek Harness（dsh）</div>
+        <div class="iby"><b>DeepSeek</b>官方 · Azure 合规</div>
+        <div class="iline">Agent 工作室：一切皆插件，全程可追溯</div>
+        <ul class="ifacts">
+          <li>浏览器里开一个工作台，不用装东西</li>
+          <li>每一步操作都有<b>行车记录仪</b>（Trajectory）</li>
+          <li>插件化，想加什么能力装什么</li>
+        </ul>
+        <div class="ifoot"><span>怎么用 →</span> 浏览器打开网址，输入任务回车</div>
+      </div>
+      <div class="introc hermes">
+        <div class="itop"><div class="iico">🏛️</div></div>
+        <span class="itag">常驻服务器</span>
+        <div class="iname">Hermes Agent</div>
+        <div class="iby"><b>Nous Research</b>开源 · MIT 协议</div>
+        <div class="iline">远程数字员工：越用越强，还记得你</div>
+        <ul class="ifacts">
+          <li>不住在你电脑上，跑在服务器/云端</li>
+          <li>有<b>持久记忆</b>，干完活自动沉淀技能</li>
+          <li>在 Telegram、飞书、CLI 里随时派活</li>
+        </ul>
+        <div class="ifoot"><span>怎么用 →</span> 服务器装好，发消息给它</div>
+      </div>
+    </div>
+    <div class="tipbar rv" style="--d:.9s">💡 一句话区分：VS Code 是<b>副驾驶</b>（你开车它辅助）、dsh 是<b>工作室</b>（你下任务它全程直播）、Hermes 是<b>远程员工</b>（派出去自己干，还越干越熟）</div>
+    <div class="notes">讲稿：在讲怎么用之前，先给三位主角发张名片。第一位是 VS Code + Copilot Agent，微软出的，我们正在用，它住在编辑器里，是你的副驾驶，人在电脑前它帮你干活，但对话一结束基本就忘了。第二位是 dsh，DeepSeek 自家的外壳，Azure 合规，在浏览器里开工作台，不用装东西，最大的特点是每一步都有行车记录仪，叫 Trajectory。第三位是 Hermes Agent，Nous Research 今年 2 月刚开源的，它不住在你电脑上，跑在服务器或云端，有跨会话的持久记忆，干完活还会自动沉淀技能，相当于一个越用越强的远程数字员工。一句话区分：副驾驶、工作室、远程员工。</div>
+  </section>
+  <section class="slide">
+    <div class="kicker rv" style="--d:.05s">深入原理 · VS Code Agent 是怎么跑起来的</div>
+    <h2 class="rv" style="--d:.15s">VS Code Agent：<span class="grad">大脑在云端，手脚在你电脑</span></h2>
+    <div class="arch">
+      <div class="archzone archcloud rv" style="--d:.3s">
+        <div class="archzhead">
+          <div class="archzico">☁️</div>
+          <div>
+            <div class="archzttl">云端 · Copilot 大模型（大脑）</div>
+            <div class="archzsub">公司买的 Azure / GitHub 账号提供算力</div>
+          </div>
+          <div class="archzrole">负责「想」</div>
+        </div>
+        <div class="archtags">
+          <span class="archtag">理解你的任务</span>
+          <span class="archtag">拆解执行步骤</span>
+          <span class="archtag">决定调什么工具</span>
+          <span class="archtag">判断是否完成</span>
+        </div>
+      </div>
+      <div class="archpipe rv" style="--d:.5s">
+        <span class="up">② 请求 ↑</span>
+        <span class="dot d1"></span>
+        <span class="dot d2"></span>
+        <span class="down">④ 工具调用 ↓</span>
+      </div>
+      <div class="archzone archlocal rv" style="--d:.7s">
+        <div class="archzhead">
+          <div class="archzico">💻</div>
+          <div>
+            <div class="archzttl">本地 · VS Code（手脚）</div>
+            <div class="archzsub">装在你电脑上，能碰你的文件和终端</div>
+          </div>
+          <div class="archzrole">负责「干」</div>
+        </div>
+        <div class="archtags">
+          <span class="archtag">① 接收你的任务</span>
+          <span class="archtag">③ 收集上下文（打开的文件 / 规则）</span>
+          <span class="archtag">⑤ 执行工具调用（读写文件、跑命令）</span>
+          <span class="archtag">⑥ 结果回传云端</span>
+        </div>
+      </div>
+    </div>
+    <div class="journey">
+      <div class="jstep beat rv" style="--i:0;--d:.9s"><span class="jn">第 1 步</span><span class="jic">✍️</span><span class="jlb">你下达任务</span></div>
+      <div class="jarr">→</div>
+      <div class="jstep beat rv" style="--i:1;--d:1s"><span class="jn">第 2 步</span><span class="jic">🔎</span><span class="jlb">VS Code 收集上下文</span></div>
+      <div class="jarr">→</div>
+      <div class="jstep beat rv" style="--i:2;--d:1.1s"><span class="jn">第 3 步</span><span class="jic">☁️</span><span class="jlb">云端大脑想计划</span></div>
+      <div class="jarr">→</div>
+      <div class="jstep beat rv" style="--i:3;--d:1.2s"><span class="jn">第 4 步</span><span class="jic">🛠️</span><span class="jlb">返回工具调用</span></div>
+      <div class="jarr">→</div>
+      <div class="jstep beat rv" style="--i:4;--d:1.3s"><span class="jn">第 5 步</span><span class="jic">▶️</span><span class="jlb">VS Code 本地执行</span></div>
+      <div class="jarr">↺</div>
+      <div class="jstep beat rv" style="--i:5;--d:1.4s"><span class="jn">第 6 步</span><span class="jic">✅</span><span class="jlb">循环直到完成</span></div>
+    </div>
+    <div class="tipbar rv" style="--d:1.6s">💡 安全关键点：<b>大脑不碰你的文件</b>，它只发"指令"；真正动手读写的是你电脑上的 VS Code</div>
+    <div class="notes">讲稿：这张图讲清 VS Code Agent 是怎么跑的。分两层：上层是云端的 Copilot 大模型，也就是大脑，负责想——理解任务、拆步骤、决定调什么工具、判断干完没有。下层是你电脑上的 VS Code，也就是手脚，负责干——接收任务、收集上下文（比如你打开了哪些文件、项目里的 copilot-instructions.md 规则）、执行大脑发回来的工具调用（读写文件、跑终端命令）、把结果再传回云端。中间这条管道就是它们的对话，两个光点一上一下闪烁代表数据往返。一次任务的旅程是 6 步：你下达任务 → VS Code 收集上下文 → 云端大脑想计划 → 返回工具调用 → VS Code 本地执行 → 结果回传，循环直到大脑说完成。这里有个安全关键点：大脑不碰你的文件，它只发指令，真正动手的是你电脑上的 VS Code，所以数据安全由你的本地环境决定。</div>
+  </section>
+  <section class="slide">
+    <div class="kicker rv" style="--d:.05s">深入原理 · dsh 是怎么跑起来的</div>
+    <h2 class="rv" style="--d:.15s">dsh：网页工作台 + <span class="grad">行车记录仪</span></h2>
+    <div class="dshwrap">
+      <div class="dshchain">
+        <div class="dshlayer rv" style="--d:.3s">
+          <div class="dshlhead">
+            <div class="dshlico">🖥️</div>
+            <div>
+              <div class="dshlttl">你的浏览器 · dsh 工作台</div>
+              <div class="dshsub">打开网址就能用，不用装任何东西</div>
+            </div>
+            <div class="dshlrole">前台下单</div>
+          </div>
+          <div class="dshtags">
+            <span class="dshtag">输入任务</span>
+            <span class="dshtag">实时围观干活过程</span>
+            <span class="dshtag">随时插话补充</span>
+          </div>
+        </div>
+        <div class="dshdown rv" style="--d:.45s"><span>任务 ↓</span></div>
+        <div class="dshlayer hub rv" style="--d:.6s">
+          <div class="dshlhead">
+            <div class="dshlico">⚙️</div>
+            <div>
+              <div class="dshlttl">Harness 编排引擎</div>
+              <div class="dshsub">大脑和手脚的调度中心，一切皆插件</div>
+            </div>
+            <div class="dshlrole">调度中心</div>
+          </div>
+          <div class="dshtags">
+            <span class="dshtag">拆解任务</span>
+            <span class="dshtag">调度插件工具</span>
+            <span class="dshtag">试错重来</span>
+            <span class="dshtag">逐条记录轨迹</span>
+          </div>
+        </div>
+        <div class="dshdown rv" style="--d:.75s"><span>调用 ↓</span></div>
+        <div class="dshlayer brain rv" style="--d:.9s">
+          <div class="dshlhead">
+            <div class="dshlico">☁️</div>
+            <div>
+              <div class="dshlttl">DeepSeek 大模型</div>
+              <div class="dshsub">跑在 Azure 上，数据不出境、合规</div>
+            </div>
+            <div class="dshlrole">云端大脑</div>
+          </div>
+          <div class="dshtags">
+            <span class="dshtag">负责「想」</span>
+            <span class="dshtag">理解 · 决策 · 生成</span>
+          </div>
+        </div>
+      </div>
+      <div class="dshtraj rv" style="--d:1s">
+        <div class="trajhead">
+          <span class="recdot"></span>
+          <span class="tt">Trajectory 行车记录仪</span>
+          <span class="te">REC ●</span>
+        </div>
+        <div class="tlogs">
+          <div class="tlog" style="--i:0"><span class="tic">📥</span><span class="ttxt">收到任务：汇总本月生产日报</span></div>
+          <div class="tlog" style="--i:1"><span class="tic">🧠</span><span class="ttxt">拆解计划：3 个步骤</span><span class="tok">✓</span></div>
+          <div class="tlog" style="--i:2"><span class="tic">🔧</span><span class="ttxt">调用插件：读取月度数据.csv</span><span class="tok">✓</span></div>
+          <div class="tlog" style="--i:3"><span class="tic">✍️</span><span class="ttxt">生成文件：日报_9月.xlsx</span><span class="tok">✓</span></div>
+          <div class="tlog" style="--i:4"><span class="tic">✅</span><span class="ttxt">任务完成 · 全程可回放审计</span><span class="tok">✓</span></div>
+        </div>
+      </div>
+    </div>
+    <div class="tipbar rv" style="--d:1.3s">💡 和 VS Code 的区别：dsh 的手脚<b>不在你电脑上</b>，在云端沙箱里干活；而且每一步都被 Trajectory 记下来，出了问题能回放追责</div>
+    <div class="notes">讲稿：再看 dsh 是怎么跑的，也是三层。第一层是你的浏览器，打开网址就是工作台，在这下任务、围观它干活。第二层是 Harness 编排引擎，这是 dsh 的核心，调度中心，一切皆插件：拆任务、调工具、试错重来，同时把每一步都记进 Trajectory。第三层是 DeepSeek 大模型，跑在 Azure 上，负责想，数据不出境，这是它能过我们公司合规的关键。右边这个面板就是 Trajectory，行车记录仪：收到任务、拆解计划、调用插件、生成文件、任务完成，每一步都有记录，可回放、可审计。和 VS Code 最大的区别：dsh 的手脚不在你电脑上，在云端沙箱里干活，所以更安全可控。</div>
+  </section>
+  <section class="slide">
+    <div class="kicker rv" style="--d:.05s">深入原理 · Hermes Agent 是怎么跑起来的</div>
+    <h2 class="rv" style="--d:.15s">Hermes Agent：常驻的远程员工，<span class="grad">越用越懂你</span></h2>
+    <div class="hwrap">
+      <div class="hcol rv" style="--d:.3s">
+        <div class="hhead">
+          <div class="hico">📱</div>
+          <div>
+            <div class="httl">消息软件入口</div>
+            <div class="hsub">Telegram / 飞书 / 钉钉…</div>
+          </div>
+          <div class="hrole">随时派活</div>
+        </div>
+        <div class="hmem">
+          <div class="htool"><span class="ti">💬</span>发条消息就是下任务</div>
+          <div class="htool"><span class="ti">👀</span>干活过程直播到对话里</div>
+          <div class="htool"><span class="ti">📤</span>干完直接在群里交结果</div>
+        </div>
+      </div>
+      <div class="harrow rv" style="--d:.45s"><span class="ai">⇄</span><span>派活</span><span>汇报</span></div>
+      <div class="hcol hub rv" style="--d:.6s">
+        <div class="hhead">
+          <div class="hico">🏛️</div>
+          <div>
+            <div class="httl">Hermes · 常驻服务器</div>
+            <div class="hsub">7×24 在线，替你记着一切</div>
+          </div>
+          <div class="hrole">负责「记」</div>
+        </div>
+        <div class="hmem">
+          <div class="hmemchip" style="--i:0"><span class="mi">🧠</span><span><b>MEMORY.md</b> 长期记忆，干过的事都记得</span></div>
+          <div class="hmemchip" style="--i:1"><span class="mi">👤</span><span><b>USER.md</b> 你的偏好规矩，学一次就记住</span></div>
+          <div class="hmemchip" style="--i:2"><span class="mi">📚</span><span><b>技能库</b> 好流程自动沉淀成技能</span></div>
+        </div>
+      </div>
+      <div class="harrow rv" style="--d:.75s"><span class="ai">⇄</span><span>调用</span><span>返回</span></div>
+      <div class="hcol rv" style="--d:.9s">
+        <div class="hhead">
+          <div class="hico">🛠️</div>
+          <div>
+            <div class="httl">大脑与手脚</div>
+            <div class="hsub">想、干、验，全在服务器侧完成</div>
+          </div>
+          <div class="hrole">负责「干」</div>
+        </div>
+        <div class="hmem">
+          <div class="htool"><span class="ti">🌐</span>OpenRouter · 200+ 模型随便换</div>
+          <div class="htool"><span class="ti">🖥️</span>六种终端：本地 / Docker / SSH…</div>
+          <div class="htool"><span class="ti">🔌</span>MCP · 工具生态随便接</div>
+        </div>
+      </div>
+    </div>
+    <div class="journey">
+      <div class="jstep beat hbeat rv" style="--i:0;--d:1.1s"><span class="jn">第 1 步</span><span class="jic">💬</span><span class="jlb">群里收到任务</span></div>
+      <div class="jarr">→</div>
+      <div class="jstep beat hbeat rv" style="--i:1;--d:1.2s"><span class="jn">第 2 步</span><span class="jic">📖</span><span class="jlb">翻记忆定方案</span></div>
+      <div class="jarr">→</div>
+      <div class="jstep beat hbeat rv" style="--i:2;--d:1.3s"><span class="jn">第 3 步</span><span class="jic">🧠</span><span class="jlb">选模型拆步骤</span></div>
+      <div class="jarr">→</div>
+      <div class="jstep beat hbeat rv" style="--i:3;--d:1.4s"><span class="jn">第 4 步</span><span class="jic">🛠️</span><span class="jlb">调工具干活</span></div>
+      <div class="jarr">→</div>
+      <div class="jstep beat hbeat rv" style="--i:4;--d:1.5s"><span class="jn">第 5 步</span><span class="jic">📤</span><span class="jlb">群里交结果</span></div>
+      <div class="jarr">↺</div>
+      <div class="jstep beat hbeat rv" style="--i:5;--d:1.6s"><span class="jn">第 6 步</span><span class="jic">↺</span><span class="jlb">写入长期记忆</span></div>
+    </div>
+    <div class="tipbar rv" style="--d:1.8s">💡 最大区别：前两位是「你开着它才干活」，Hermes 是<b>它一直在</b>——今天教它的规矩，明天还记得</div>
+    <div class="notes">讲稿：最后看 Hermes Agent 是怎么跑的，它和前两位气质完全不同。左边是入口：它不住在你的编辑器里，而是住在 Telegram、飞书这些消息软件里，你在群里发条消息就是下任务，干活过程直播到对话里，干完直接群里交结果。中间是它的大本营：一台常驻服务器，7×24 在线。最重要的是记忆——MEMORY.md 存长期记忆，干过的事都记得；USER.md 存你的偏好，规矩教一次就记住；还有技能库，好用的流程会自动沉淀成技能，越用越强。右边是大脑与手脚：通过 OpenRouter 接 200 多个模型随便换，本地、Docker、SSH 六种终端都能当手脚，MCP 工具生态随便接。下面的流程转一圈：群里收到任务、翻记忆定方案、选模型拆步骤、调工具干活、群里交结果，最后把经验写回长期记忆——注意最后这步，这是它和前两位最大的不同：前两位是「你开着它才干活」，Hermes 是它一直在，今天教它的规矩，明天还记得，越用越懂你。</div>
+  </section>
+  <section class="slide">
+    <div class="kicker rv" style="--d:.05s">从半自动到全自动 · 三级跃迁</div>
+    <h2 class="rv" style="--d:.15s">三种干活方式，<span class="grad">越往后越省力</span></h2>
+    <div class="modes">
+      <div class="mcard rv" style="--d:.3s">
+        <span class="lvl">L1</span>
+        <div class="micon">⌨️</div>
+        <div class="mname">Tab 补全</div>
+        <div class="mrole">你写一半，它接下半句</div>
+        <div class="mdesc">写代码时灰色提示蹦出来<br>按 Tab 就收下，像输入法联想</div>
+        <div class="mex">例：写个 <b>for</b> 循环，它自动补完遍历逻辑</div>
+      </div>
+      <div class="arrow pop" style="--d:.5s">→</div>
+      <div class="mcard lv2 rv" style="--d:.65s">
+        <span class="lvl">L2</span>
+        <div class="micon">💬</div>
+        <div class="mname">对话问答 Chat</div>
+        <div class="mrole">你问它答，改一块代码</div>
+        <div class="mdesc">右侧聊天框提问<br>让它解释、重构、加注释</div>
+        <div class="mex">例：把这段<b>导出 Excel</b> 的逻辑改成<b>按月分组</b></div>
+      </div>
+      <div class="arrow pop" style="--d:.85s">→</div>
+      <div class="mcard lv3 rv" style="--d:1s">
+        <span class="lvl">L3</span>
+        <div class="micon">🤖</div>
+        <div class="mname">Agent 自主干活</div>
+        <div class="mrole">你说目标，它自己干完</div>
+        <div class="mdesc">自己拆任务、改文件、跑命令<br>报错了自己改，直到搞定</div>
+        <div class="mex">例：把 <b>daily.csv</b> 生成<b>日报 Excel</b>，发邮件给班长</div>
+      </div>
+    </div>
+    <div class="tipbar rv" style="--d:1.2s">💡 今天的实战重点在 L3：怎么用一句话，让 AI 把一整件事从头到尾干完</div>
+    <div class="notes">讲稿：Copilot 有三种干活方式，越往后你越省力。L1 是 Tab 补全，写一半它接一半，大家可能天天在用。L2 是对话，你问它答，改一小块。L3 才是今天的主角——Agent 自主干活：你只说目标，它自己拆任务、改文件、跑命令，报错了还会自己改，直到搞定。接下来所有演示都围绕 L3 展开。</div>
+  </section>
+  <section class="slide">
+    <div class="kicker rv" style="--d:.05s">实战串场 · 一个案例看懂三者接力</div>
+    <h2 class="rv" style="--d:.15s">同一个案例：<span class="grad">车间生产日报的一天</span></h2>
+    <div class="tl">
+      <div class="tlrow v rv" style="--i:0;--d:.3s">
+        <div class="ttime">08:50</div>
+        <div class="twho">💻 VS Code Agent</div>
+        <div class="twhat">早会上班长说「导出要按月分组」——你在编辑器里一句话下任务，它改完导出代码还自己跑一遍验证</div>
+        <div class="tres">10 分钟改完上线</div>
+      </div>
+      <div class="tlrow d rv" style="--i:1;--d:.45s">
+        <div class="ttime">09:30</div>
+        <div class="twho">🛠️ dsh 工作台</div>
+        <div class="twhat">把全月 daily.csv 交给它——它自己拆步骤、跑数据、生成日报 Excel，每一步都有行车记录仪可回放</div>
+        <div class="tres">全程可追溯</div>
+      </div>
+      <div class="tlrow h rv" style="--i:2;--d:.6s">
+        <div class="ttime">17:00</div>
+        <div class="twho">🏛️ Hermes</div>
+        <div class="twhat">它常驻服务器守着——到点在群里提醒班长交日报，收到后自动核对数据并汇总，不用人盯</div>
+        <div class="tres">没人盯着也在干</div>
+      </div>
+      <div class="tlrow h rv" style="--i:3;--d:.75s">
+        <div class="ttime">周五 17:30</div>
+        <div class="twho">🏛️ Hermes</div>
+        <div class="twhat">翻出这周五天的日报和你教过的格式偏好——自动生成周报发到群里，这些规矩下周它还记得</div>
+        <div class="tres">越用越懂你</div>
+      </div>
+    </div>
+    <div class="tipbar rv" style="--d:1s">💡 一天下来：改代码找 <b>VS Code</b>、跑数据找 <b>dsh</b>、盯流程找 <b>Hermes</b>——不是三选一，是各干各的擅长事</div>
+    <div class="notes">讲稿：前面讲的都是单个工具，现在用一个真实案例把它们串起来——车间生产日报的一天。早上 8 点 50，早会上班长提了个需求：导出报表要按月分组。这种改代码的活交给 VS Code Agent：我在编辑器里一句话下任务，它自己改导出逻辑、自己跑一遍确认没改坏，10 分钟搞定上线。9 点半，要把全月的 daily.csv 跑成日报 Excel——这种批量数据的活交给 dsh 工作台：它自己拆步骤、跑数据、生成表格，最关键的是每一步都有行车记录仪，谁都能回放检查，出了问题查得到。下午 5 点，到点该收日报了——这种天天准点要盯的活交给 Hermes：它常驻服务器，到点自己在群里提醒班长交日报，收到后自动核对汇总，没有人盯着它也照样干。到了周五下班前，它还会翻出这一周五天的日报，加上你之前教过它的格式偏好，自动生成周报发到群里——而且这些规矩下周它还记得，越用越懂你。所以记住：不是三选一，改代码找 VS Code、跑数据找 dsh、盯流程找 Hermes，各干各的擅长事。后面的演示环节，我们就把 8 点 50 和 9 点半这两段现场演给大家看。</div>
+  </section>
+  <section class="slide">
+    <div class="kicker rv" style="--d:.05s">核心原理 · Agent 是怎么自己干活的</div>
+    <h2 class="rv" style="--d:.15s">Agent 工作循环：<span class="grad">想 → 干 → 看 → 不行再重来</span></h2>
+    <div class="loopwrap">
+      <div class="looprow">
+        <div class="lstep beat rv" style="--i:0;--d:.3s"><span class="n">第 1 步</span><span class="ic">📥</span><span class="lb">接任务</span></div>
+        <div class="larr">→</div>
+        <div class="lstep beat rv" style="--i:1;--d:.42s"><span class="n">第 2 步</span><span class="ic">🧠</span><span class="lb">想计划</span></div>
+        <div class="larr">→</div>
+        <div class="lstep beat rv" style="--i:2;--d:.54s"><span class="n">第 3 步</span><span class="ic">✍️</span><span class="lb">动手改</span></div>
+        <div class="larr">→</div>
+        <div class="lstep beat rv" style="--i:3;--d:.66s"><span class="n">第 4 步</span><span class="ic">▶️</span><span class="lb">跑验证</span></div>
+        <div class="larr">→</div>
+        <div class="lstep beat rv" style="--i:4;--d:.78s"><span class="n">第 5 步</span><span class="ic">👀</span><span class="lb">看结果</span></div>
+        <div class="larr">→</div>
+        <div class="done pop" style="--d:1s">✅ 交作业</div>
+      </div>
+      <div class="retwrap">
+        <svg viewBox="0 0 920 130" preserveAspectRatio="none">
+          <defs><marker id="arrback" markerWidth="8" markerHeight="8" refX="7" refY="4" orient="auto"><path d="M1 1 L7 4 L1 7 Z" fill="#8B7BFF"/></marker></defs>
+          <path class="retflow" d="M820 0 L820 52 Q820 112 700 112 L300 112 Q180 112 180 52 L180 6" marker-end="url(#arrback)"/>
+        </svg>
+        <div class="retlbl">🔄 结果不对？带着报错回到「想计划」，再来一轮</div>
+      </div>
+    </div>
+    <div class="tipbar rv" style="--d:1.2s">💡 这就是 AI 和普通工具最大的区别：它会自己「试错循环」，直到把任务做成</div>
+    <div class="notes">讲稿：Agent 自主干活，内部就是这个循环。第一步接任务，第二步想计划，第三步动手改代码，第四步跑一下验证，第五步看结果。如果结果对了就交作业；如果错了，它会带着报错信息回到第二步重新想，再来一轮。这个循环会一直转，直到做成或者达到最大次数。这就是为什么它像个实习生——会犯错，但会自己改。今天现场演示时，大家会看到它真的报错然后自己修。</div>
+  </section>
+  <section class="slide">
+    <div class="kicker rv" style="--d:.05s">一张表看懂三者区别 · 三方对比</div>
+    <h2 class="rv" style="--d:.15s">三位主角<span class="grad">同台对比</span></h2>
+    <div class="c3t">
+      <div class="c3rl rv" style="--d:.2s">对比项</div>
+      <div class="c3h h1 rv" style="--d:.2s"><span class="hico">💻</span>VS Code Agent</div>
+      <div class="c3h h2 rv" style="--d:.3s"><span class="hico">🛠️</span>dsh</div>
+      <div class="c3h h3 rv" style="--d:.4s"><span class="hico">🏛️</span>Hermes Agent</div>
+
+      <div class="c3rl rv" style="--d:.35s">身份</div>
+      <div class="c3c hl1 rv" style="--d:.35s"><span><b>副驾驶</b> · 坐你旁边</span></div>
+      <div class="c3c hl2 rv" style="--d:.35s"><span><b>工作室</b> · 接单干活</span></div>
+      <div class="c3c hl3 rv" style="--d:.35s"><span><b>远程员工</b> · 常驻后台</span></div>
+
+      <div class="c3rl rv" style="--d:.5s">在哪跑</div>
+      <div class="c3c hl1 rv" style="--d:.5s"><span>你电脑的 VS Code 里</span></div>
+      <div class="c3c hl2 rv" style="--d:.5s"><span>浏览器打开即用 · 云端沙箱</span></div>
+      <div class="c3c hl3 rv" style="--d:.5s"><span>服务器常驻 · 飞书/Telegram 派活</span></div>
+
+      <div class="c3rl rv" style="--d:.65s">大脑</div>
+      <div class="c3c hl1 rv" style="--d:.65s"><span>Copilot 云端大模型</span></div>
+      <div class="c3c hl2 rv" style="--d:.65s"><span><b>DeepSeek</b> · Azure 合规</span></div>
+      <div class="c3c hl3 rv" style="--d:.65s"><span>OpenRouter · <b>200+ 模型</b>随便换</span></div>
+
+      <div class="c3rl rv" style="--d:.8s">记性</div>
+      <div class="c3c hl1 bad rv" style="--d:.8s"><span>❌ 干完就忘</span></div>
+      <div class="c3c hl2 mid rv" style="--d:.8s"><span>⭕ 任务内全程留痕</span></div>
+      <div class="c3c hl3 good rv" style="--d:.8s"><span>✅ 持久记忆 · 越用越强</span></div>
+
+      <div class="c3rl rv" style="--d:.95s">扩展</div>
+      <div class="c3c hl1 rv" style="--d:.95s"><span>规则文件 + MCP</span></div>
+      <div class="c3c hl2 rv" style="--d:.95s"><span><b>一切皆插件</b></span></div>
+      <div class="c3c hl3 rv" style="--d:.95s"><span><b>技能自动沉淀</b> + MCP</span></div>
+
+      <div class="c3rl rv" style="--d:1.1s">适合谁</div>
+      <div class="c3c hl1 rv" style="--d:1.1s"><span>每天写代码的同事</span></div>
+      <div class="c3c hl2 rv" style="--d:1.1s"><span>要<b>可控审计</b>的团队任务</span></div>
+      <div class="c3c hl3 rv" style="--d:1.1s"><span><b>7×24</b> 全天候自动化</span></div>
+    </div>
+    <div class="tipbar rv" style="--d:1.3s">💡 三者<b>互补不是替代</b>：日常写代码用 VS Code，团队复杂任务交给 dsh，全天候自动化交给 Hermes</div>
+    <div class="notes">讲稿：这一张表把前面讲的全串起来了。身份上，VS Code Agent 是副驾驶，dsh 是工作室，Hermes 是远程员工。在哪跑：一个在你电脑的编辑器里，一个在浏览器打开的云端沙箱里，一个常驻服务器、飞书上就能派活。大脑：Copilot 用微软云端模型，dsh 接公司 Azure DeepSeek 数据不出境，Hermes 走 OpenRouter 两百多个模型随便换。记性差别最大：Copilot 会话结束基本忘，dsh 靠 Trajectory 任务内全程留痕，Hermes 有持久记忆越用越懂你。所以三者互补不是替代：日常写代码用 VS Code，团队可控任务用 dsh，全天候自动化交给 Hermes。</div>
+  </section>
+  <section class="slide">
+    <div class="kicker rv" style="--d:.05s">视野扩展 · 业界两位标杆选手</div>
+    <h2 class="rv" style="--d:.15s">Claude Code 与 Codex：<span class="grad">换个壳，同一个道理</span></h2>
+    <div class="duo">
+      <div class="dcard claude rv" style="--d:.3s">
+        <div class="dhead">
+          <div class="dico">🤖</div>
+          <div>
+            <div class="dttl">Claude Code</div>
+            <div class="dsub">Anthropic · 住在终端里的工程师</div>
+          </div>
+          <div class="dtag">终端工程师</div>
+        </div>
+        <div class="term">
+          <div><span class="tp">$</span> claude "把导出逻辑改成按月分组"</div>
+          <div class="tdim">⏺ 正在读 export.js · 正在改代码…</div>
+          <div><span class="tok">✓</span> 改完了，测试也跑过了<span class="tcursor"></span></div>
+        </div>
+        <div class="dfeat">
+          <div class="df">整个项目代码都在它眼前，擅长一口气干长活</div>
+          <div class="df">CLAUDE.md 记项目规矩，团队共享一套约定</div>
+          <div class="df">命令行就是全部界面，极客最爱</div>
+        </div>
+        <div class="dmap">🔍 一句话定位：≈ <b>更强的「VS Code Agent」</b>——大脑在云端，手脚还在你的电脑里</div>
+      </div>
+      <div class="dcard codex rv" style="--d:.5s">
+        <div class="dhead">
+          <div class="dico">🧪</div>
+          <div>
+            <div class="dttl">Codex</div>
+            <div class="dsub">OpenAI · 云端沙箱里的小分队</div>
+          </div>
+          <div class="dtag">云端小分队</div>
+        </div>
+        <div class="farm">
+          <div class="fcell" style="--i:0">任务A<br><b>修 Bug</b></div>
+          <div class="fcell" style="--i:1">任务B<br><b>写文档</b></div>
+          <div class="fcell" style="--i:2">任务C<br><b>做重构</b></div>
+          <div class="fcell" style="--i:3">任务D<br><b>补测试</b></div>
+          <div class="fcell" style="--i:4">任务E<br><b>改样式</b></div>
+          <div class="fcell" style="--i:5">✅<br><b>完成发 PR</b></div>
+        </div>
+        <div class="dfeat">
+          <div class="df">多个任务在云端同时开工，互不干扰</div>
+          <div class="df">你只管提需求，回来验收就行</div>
+          <div class="df">干完自动发 Pull Request 等你审</div>
+        </div>
+        <div class="dmap">🔍 一句话定位：≈ <b>云端的「dsh 同类」</b>——大脑手脚都在云上，成果送回来</div>
+      </div>
+    </div>
+    <div class="tipbar rv" style="--d:1.2s">💡 大脑都在云端，区别只是<b>壳在哪</b>——编辑器里、终端里、浏览器里、服务器上，本质都是同一个「想→干→看→重来」循环</div>
+    <div class="notes">讲稿：除了刚才三位主角，业界还有两位标杆选手，理解了前面的内容，它们一听就懂。左边 Claude Code，Anthropic 出品，它住在终端里：你在命令行敲一句话，它读整个项目、改代码、跑测试，一口气把活干完。它像更强的 VS Code Agent——大脑在云端，手脚还在你电脑上，只是更耐干长活，还能用 CLAUDE.md 给整个团队统一项目规矩。右边 Codex，OpenAI 出品，思路完全不同：你提几个任务，它在云端开好几个沙箱同时开工，修 Bug 的修 Bug、写文档的写文档，互不干扰，干完自动发 Pull Request 等你验收。它就像云端的 dsh 同类。所以大家看，工具千千万，本质都是一个道理：云端大脑加一套壳，壳决定你在哪跟它打交道。会了前面三位，这两位也就会了。</div>
+  </section>
+  <section class="slide">
+    <div class="kicker rv" style="--d:.05s">用好 AI 的第一步 · 会写提示词</div>
+    <h2 class="rv" style="--d:.15s">提示词 = 给 AI 的<span class="grad">任务单</span></h2>
+    <div class="parts">
+      <div class="pcard c1 rv" style="--d:.3s">
+        <span class="pno">1</span>
+        <div class="picon">🎯</div>
+        <div class="ptitle">目标</div>
+        <div class="psub">你要它<br>做什么</div>
+      </div>
+      <div class="pcard c2 rv" style="--d:.45s">
+        <span class="pno">2</span>
+        <div class="picon">📋</div>
+        <div class="ptitle">上下文</div>
+        <div class="psub">背景信息<br>数据在哪</div>
+      </div>
+      <div class="pcard c3 rv" style="--d:.6s">
+        <span class="pno">3</span>
+        <div class="picon">🚧</div>
+        <div class="ptitle">约束</div>
+        <div class="psub">不能做什么<br>必须遵守什么</div>
+      </div>
+      <div class="pcard c4 rv" style="--d:.75s">
+        <span class="pno">4</span>
+        <div class="picon">✅</div>
+        <div class="ptitle">完成标准</div>
+        <div class="psub">怎么算<br>做好了</div>
+      </div>
+    </div>
+    <div class="promptbox rv" style="--d:1s">
+      <span class="seg s1"><b>① 目标：</b>把 daily.csv 生成车间日报 Excel</span>
+      <span class="seg s2"><b>② 上下文：</b>daily.csv 在当前目录，含设备号 / 产量 / 停机时间 三列</span>
+      <span class="seg s3"><b>③ 约束：</b>产量低于 80% 的行标红，不修改原始 csv</span>
+      <span class="seg s4"><b>④ 完成标准：</b>输出 report.xlsx，含合计行，能直接打开</span>
+    </div>
+    <div class="tipbar rv" style="--d:1.2s">💡 四段写全，AI 才不会「自由发挥」；缺哪段，它就在哪段猜</div>
+    <div class="notes">讲稿：很多人说 AI 不好用，其实是提示词没写好。把提示词当成给实习生的任务单，写清楚四件事：目标是什么、背景信息有哪些、有什么约束不能碰、怎么算做好了。这四段写全了，AI 就不会乱猜。下面这个例子就是咱们工厂日报的真实任务单，一会儿现场演示就用它。</div>
+  </section>
+  <section class="slide">
+    <div class="kicker rv" style="--d:.05s">从「会用」到「用好」· 沉淀经验</div>
+    <h2 class="rv" style="--d:.15s">规则与 Skill = AI 的<span class="grad">岗位说明书</span></h2>
+    <p class="sub rv" style="--d:.25s">提示词是临时任务单，规则和 Skill 是写一次、用无数次的沉淀</p>
+    <div class="layercards">
+      <div class="lcard one rv" style="--d:.4s">
+        <div class="ltop">
+          <div class="lico">📄</div>
+          <div><div class="lttl">规则文件</div><div class="lsub">copilot-instructions.md / .agent.md</div></div>
+        </div>
+        <div class="ldesc">放在项目目录里，AI 每次干活<b>自动读取</b>，不用你反复说。</div>
+        <div class="lex">写：代码规范 · 命名约定 · 哪些文件不能碰 · 公司框架怎么用</div>
+        <span class="ltag">写一次，次次生效</span>
+      </div>
+      <div class="lcard two rv" style="--d:.55s">
+        <div class="ltop">
+          <div class="lico">🔧</div>
+          <div><div class="lttl">Skill 技能</div><div class="lsub">预制的能力包</div></div>
+        </div>
+        <div class="ldesc">把一套常用操作<b>封装好</b>，一句话就能触发，内部已写好提示词。</div>
+        <div class="lex">例：「生成日报」Skill = 四段式提示词 + 读 csv + 出 Excel 的完整流程</div>
+        <span class="ltag">封装一次，人人能用</span>
+      </div>
+    </div>
+    <div class="tipbar rv" style="--d:1s">💡 「训练公司专属 Agent」的真相：不用烧钱微调，把规矩写进规则、把流程做成 Skill 就够了</div>
+    <div class="notes">讲稿：提示词是一次性的，每次都要重新写。要让 AI 真正变成咱们公司的，得把经验沉淀下来。第一是规则文件，比如 copilot-instructions.md，放在项目里，AI 每次干活自动读，不用你反复说代码规范、哪些文件不能碰。第二是 Skill，把一套常用操作封装成技能，一句话触发，比如「生成日报」Skill 内部已经把提示词四段式写好了。很多人以为训练专属 Agent 要花大钱微调模型，其实 90% 的场景靠规则 + Skill 就够了。</div>
+  </section>
+  <section class="slide">
+    <div class="kicker rv" style="--d:.05s">让 AI 接上公司系统 · MCP</div>
+    <h2 class="rv" style="--d:.15s">MCP = AI 的<span class="grad">工具腰带</span></h2>
+    <p class="sub rv" style="--d:.25s">AI 本身只会聊天，MCP 给它挂上能动手的工具</p>
+    <div class="beltwrap">
+      <div class="agentbelt rv" style="--d:.4s">
+        <span class="ai">🤖</span>
+        <span class="belt-txt">AI Agent 系上工具腰带</span>
+      </div>
+      <div class="belt rv" style="--d:.55s"></div>
+      <div class="tools">
+        <div class="tcard rv" style="--d:.72s">
+          <div class="ticon">🏭</div>
+          <div class="tttl">查 MES</div>
+          <div class="tsub">读设备产量、运行状态</div>
+          <div class="tperm ro">🔒 只读</div>
+        </div>
+        <div class="tcard rv" style="--d:.84s">
+          <div class="ticon">📦</div>
+          <div class="tttl">查 ERP</div>
+          <div class="tsub">查物料库存、订单</div>
+          <div class="tperm ro">🔒 只读</div>
+        </div>
+        <div class="tcard rv" style="--d:.96s">
+          <div class="ticon">📝</div>
+          <div class="tttl">开工单</div>
+          <div class="tsub">创建维修 / 生产工单</div>
+          <div class="tperm rw">✏️ 可写 · 需确认</div>
+        </div>
+        <div class="tcard rv" style="--d:1.08s">
+          <div class="ticon">📚</div>
+          <div class="tttl">查文档</div>
+          <div class="tsub">搜操作手册、SOP</div>
+          <div class="tperm ro">🔒 只读</div>
+        </div>
+      </div>
+    </div>
+    <div class="tipbar rv" style="--d:1.3s">🔒 安全红线：权限最小化——只给 AI 真正需要的工具，写操作必须二次确认，绝不让它碰不该碰的系统</div>
+    <div class="notes">讲稿：AI 本身只会聊天，要让它真的替我们干活，得给它接上公司的系统。MCP 就是干这个的，相当于给 AI 系上一条工具腰带：想查 MES 数据、查 ERP 库存、开工单、查文档，挂上对应的工具就行。但安全第一：权限最小化，只读的就给只读，能写的操作必须二次确认，绝不让 AI 碰它不该碰的系统。这是工厂上线 AI 的底线。</div>
+  </section>
+  <section class="slide">
+    <div class="kicker rv" style="--d:.05s">实战痛点 · VS Code Agent 优化</div>
+    <h2 class="rv" style="--d:.15s">VS Code Agent 难用？<span class="grad">四常见病 → 处方</span></h2>
+    <div class="rxtable">
+      <div class="rxrow rv" style="--d:.3s">
+        <div class="rxcell sym"><span class="rxlabel">⚠️ 症状</span><span class="rxtext">改的代码乱七八糟，不符合规范</span></div>
+        <div class="rxcell cause"><span class="rxlabel">🔍 原因</span><span class="rxtext">没给它立规矩</span></div>
+        <div class="rxcell fix"><span class="rxlabel">✅ 处方</span><span class="rxtext">写 copilot-instructions.md，告诉它代码规范</span></div>
+      </div>
+      <div class="rxrow rv" style="--d:.42s">
+        <div class="rxcell sym"><span class="rxlabel">⚠️ 症状</span><span class="rxtext">不懂公司框架，瞎猜接口</span></div>
+        <div class="rxcell cause"><span class="rxlabel">🔍 原因</span><span class="rxtext">缺上下文</span></div>
+        <div class="rxcell fix"><span class="rxlabel">✅ 处方</span><span class="rxtext">用 #file #codebase 把相关文件喂给它</span></div>
+      </div>
+      <div class="rxrow rv" style="--d:.54s">
+        <div class="rxcell sym"><span class="rxlabel">⚠️ 症状</span><span class="rxtext">乱跑乱动，改了不该改的</span></div>
+        <div class="rxcell cause"><span class="rxlabel">🔍 原因</span><span class="rxtext">权限太松</span></div>
+        <div class="rxcell fix"><span class="rxlabel">✅ 处方</span><span class="rxtext">用 Plan 模式，先看计划再让它执行</span></div>
+      </div>
+      <div class="rxrow rv" style="--d:.66s">
+        <div class="rxcell sym"><span class="rxlabel">⚠️ 症状</span><span class="rxtext">越聊越乱，前后矛盾</span></div>
+        <div class="rxcell cause"><span class="rxlabel">🔍 原因</span><span class="rxtext">上下文装不下了</span></div>
+        <div class="rxcell fix"><span class="rxlabel">✅ 处方</span><span class="rxtext">/compact 压缩对话，或开新会话重来</span></div>
+      </div>
+    </div>
+    <div class="tipbar rv" style="--d:1s">💡 Agent 是实习生，不是神仙。规矩、上下文、权限、节奏，四样给对了就好用</div>
+    <div class="notes">讲稿：很多同事反馈 VS Code 的 Agent 难用，其实就这四个常见病。第一，改的代码不规范，因为没给它立规矩——写个 copilot-instructions.md 就好。第二，不懂公司框架瞎猜，因为缺上下文——用 #file #codebase 把相关文件喂给它。第三，乱跑改了不该改的，因为权限太松——用 Plan 模式先看计划再执行。第四，越聊越乱，因为上下文装不下了——/compact 压缩或者开新会话。记住 Agent 是实习生不是神仙，四样给对了就好用。</div>
+  </section>
+  <section class="slide">
+    <div class="kicker rv" style="--d:.05s">工厂落地 · 从 0 到 1 的路径</div>
+    <h2 class="rv" style="--d:.15s">四层落地路线图：<span class="grad">从规矩到微调</span></h2>
+    <div class="stairs">
+      <div class="stair s1 rv" style="--d:.3s">
+        <div class="sico">📄</div>
+        <div class="sttl">规则层</div>
+        <div class="sdesc">copilot-instructions.md<br>立规矩、定规范</div>
+        <span class="sbadge">马上就能做</span>
+      </div>
+      <div class="stair s2 rv" style="--d:.45s">
+        <div class="sico">📚</div>
+        <div class="sttl">知识层</div>
+        <div class="sdesc">RAG：把公司手册、SOP<br>喂给 AI 当背景</div>
+        <span class="sbadge">1-2 周见效</span>
+      </div>
+      <div class="stair s3 rv" style="--d:.6s">
+        <div class="sico">🔧</div>
+        <div class="sttl">工具层</div>
+        <div class="sdesc">MCP：接 MES / ERP<br>让 AI 能动手</div>
+        <span class="sbadge">按需接入</span>
+      </div>
+      <div class="stair s4 rv" style="--d:.75s">
+        <div class="sico">🧬</div>
+        <div class="sttl">模型层</div>
+        <div class="sdesc">微调模型<br>改「大脑」本身</div>
+        <span class="sbadge">最后才考虑</span>
+      </div>
+    </div>
+    <div class="tipbar rv" style="--d:1s">💡 关键认知：训练专属 Agent ≠ 烧钱微调。90% 的场景靠前三层就够了，微调是最后手段</div>
+    <div class="notes">讲稿：工厂落地 AI 分四层。第一层规则层，写 copilot-instructions.md 立规矩，马上就能做。第二层知识层，用 RAG 把公司手册、SOP 喂给 AI 当背景，一两周见效。第三层工具层，用 MCP 接 MES、ERP，让 AI 能动手，按需接入。第四层才是模型层微调，改大脑本身——这是最后才考虑的。很多人一上来就说要训练专属模型、要微调，其实 90% 的场景靠前三层就够了，微调烧钱还未必有效。</div>
+  </section>
+  <section class="slide">
+    <div class="kicker rv" style="--d:.05s">落地第一步 · 安全先行</div>
+    <h2 class="rv" style="--d:.15s">安全红线 + <span class="grad">30 天行动清单</span></h2>
+    <div class="twocol">
+      <div class="colcard red rv" style="--d:.3s">
+        <div class="colhead"><span class="ch-ico">🔴</span><span class="ch-ttl">安全红线（不能碰）</span></div>
+        <ul class="colist">
+          <li><b>数据不出境</b>：只用公司批准的通道，如 Azure DeepSeek</li>
+          <li><b>权限最小化</b>：只读的不给写，能写的必须确认</li>
+          <li><b>敏感数据脱敏</b>：客户信息、图纸先打码再喂 AI</li>
+          <li><b>关键操作留痕</b>：AI 干了啥要能查、能回放</li>
+        </ul>
+      </div>
+      <div class="colcard green rv" style="--d:.45s">
+        <div class="colhead"><span class="ch-ico">✅</span><span class="ch-ttl">30 天行动清单</span></div>
+        <ul class="colist">
+          <li><b>第 1 周</b>：写 copilot-instructions.md，立代码规矩</li>
+          <li><b>第 2 周</b>：挑一个场景（如日报）试 RAG 喂文档</li>
+          <li><b>第 3 周</b>：接一个只读 MCP，比如查 MES 产量</li>
+          <li><b>第 4 周</b>：复盘效果，选一个同事一起推广</li>
+        </ul>
+      </div>
+    </div>
+    <div class="tipbar rv" style="--d:1s">💡 先求稳，再求快。安全红线守住了，AI 才能在工厂真正跑起来</div>
+    <div class="notes">讲稿：最后给大家两样东西。左边是安全红线，四条不能碰：数据不出境、权限最小化、敏感数据脱敏、关键操作留痕。右边是 30 天行动清单：第一周写规则文件立规矩，第二周挑一个场景试 RAG，第三周接一个只读 MCP，第四周复盘推广。先求稳再求快，安全红线守住了，AI 才能在工厂真正跑起来。</div>
+  </section>
+  <section class="slide">
+    <div class="orb a"></div>
+    <div class="orb b"></div>
+    <div class="kicker rv" style="--d:.05s"><span class="dot"></span>分享结束 · 欢迎交流</div>
+    <h1 class="qa rv" style="--d:.2s">Q <span class="grad">&amp;</span> A</h1>
+    <p class="closeline rv" style="--d:.4s">工具不在多，<span style="color:var(--accent)">用对才灵</span>。<br>从一个小场景开始，让 AI 真正帮我们干活。</p>
+    <div class="takeaways rv" style="--d:.6s">
+      <span class="take">🧠 Agent = 大脑 + 手脚</span>
+      <span class="take">📝 提示词四段式</span>
+      <span class="take">🔧 规则 + Skill + MCP</span>
+    </div>
+    <p class="ask rv" style="--d:.8s">🙋 欢迎提问 · 一起把 AI 用起来</p>
+    <div class="notes">讲稿：今天的分享就到这里。最后送大家一句话：工具不在多，用对才灵。不用贪多，从一个小场景开始，比如用 Copilot 生成日报，让 AI 真正帮我们干活。大家有什么问题现在可以提，我们一起讨论。</div>
+  </section>
+</main>
+<div id="hud">
+  <button id="prev">←</button>
+  <span id="cur">1 / 6</span>
+  <button id="next">→</button>
+</div>
+<div id="hint">← → 翻页 · N 备注 · F11 全屏</div>
+<script>
+const slides=[...document.querySelectorAll('.slide')];
+let i=0;
+function go(n){
+  i=Math.max(0,Math.min(slides.length-1,n));
+  slides.forEach((s,k)=>s.classList.toggle('active',k===i));
+  document.getElementById('cur').textContent=(i+1)+' / '+slides.length;
+  document.getElementById('bar').style.width=((i+1)/slides.length*100)+'%';
+}
+document.getElementById('next').onclick=()=>go(i+1);
+document.getElementById('prev').onclick=()=>go(i-1);
+addEventListener('keydown',e=>{
+  if(e.key==='ArrowRight'||e.key==='PageDown'||e.key===' '){e.preventDefault();go(i+1)}
+  else if(e.key==='ArrowLeft'||e.key==='PageUp'){e.preventDefault();go(i-1)}
+  else if(e.key==='Home')go(0);
+  else if(e.key==='End')go(slides.length-1);
+  else if(e.key==='n'||e.key==='N')document.body.classList.toggle('notes');
+});
+go(0);
+const deck=document.getElementById('deck');
+function fitTV(){
+  const s=Math.min(innerWidth/1280,innerHeight/840);
+  deck.style.transformOrigin='0 0';
+  deck.style.transform='scale('+s+')';
+  deck.style.width=(innerWidth/s)+'px';
+  deck.style.height=(innerHeight/s)+'px';
+}
+addEventListener('resize',fitTV);
+fitTV();
+</script>
+</body>
+</html>

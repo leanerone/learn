@@ -414,6 +414,7 @@ const Pages = {
       <h1 class="page-title">🎬 学习资源中心</h1>
       <p class="page-sub">官方文档 / 视频 / 教程 · 每个任务卡里都有引用</p>
 
+      ${this._courseGroup()}
       ${this._resourceGroup('🔌 MCP 模型上下文协议', byMcp)}
       ${this._resourceGroup('🧩 DeepSeek Harness', byDsh)}
       ${this._resourceGroup('🤖 OpenAI Codex', byCodex)}
@@ -430,6 +431,61 @@ const Pages = {
         </ul>
       </div>
     `;
+  },
+
+  _courseGroup: function () {
+    const materials = [
+      {
+        title: 'EAP AI 工作流主课',
+        description: '从半导体制造基础到 drv、日志、文档与 Dify/N8N 的 39 页主讲课件。',
+        meta: '现场授课 / 启蒙',
+        links: [{ label: '打开课件', url: '/courses/eap-ai-lecture' }]
+      },
+      {
+        title: 'AI 工具实战教程',
+        description: 'MCP、Skill、Agent 与 EAP 场景结合的安装配置和实操手册。',
+        meta: '工具实操 / 案头参考',
+        links: [{ label: '打开教程', url: '/courses/ai-tools-tutorial' }]
+      },
+      {
+        title: 'AI 编程工具分享',
+        description: '45 分钟专题分享，含 18 页幻灯片、两个完整案例和讲师 FAQ。',
+        meta: '专题培训 / 讲师手册',
+        links: [
+          { label: '幻灯片', url: '/courses/ai-coding-share/' },
+          { label: 'Word 手册', url: '/courses/ai-coding-share/instructor-handbook.docx' }
+        ]
+      },
+      {
+        title: '半导体 EAP/CIM 与 Fab AI 调研',
+        description: '标准、系统架构、厂商生态、晶圆厂 AI 案例与可核查来源。',
+        meta: '深度调研 / 技术视野',
+        links: [{ label: '阅读报告', url: '/research/eap-cim-ai-report.html' }]
+      },
+      {
+        title: 'EAP 工程师学习与晋升路线',
+        description: '按阶段安排标准、通信、数据库、分布式、AI 与架构能力，配套实战作品和验收标准。',
+        meta: '学习路线 / 高级工程师至架构师',
+        links: [{ label: '查看路线', url: '/research/eap-engineer-career-roadmap.html' }]
+      }
+    ];
+
+    return `
+      <div class="card fade-in" style="margin-bottom:16px">
+        <h3>课程、调研与晋升路线</h3>
+        <div class="grid grid-2" style="margin-top:14px">
+          ${materials.map(m => `
+            <div style="background:#eff6ff;border:1px solid var(--line);border-radius:8px;padding:14px">
+              <h4 style="color:var(--acc);margin-bottom:6px">${esc(m.title)}</h4>
+              <p style="font-size:13px;color:var(--muted);margin-bottom:8px">${esc(m.description)}</p>
+              <p style="font-size:12px;color:var(--muted);margin-bottom:8px">${esc(m.meta)}</p>
+              <p style="font-size:13px">
+                ${m.links.map((link, i) => `${i ? '<span style="margin:0 6px;color:var(--line)">|</span>' : ''}<a href="${esc(link.url)}" target="_blank" rel="noopener noreferrer">${esc(link.label)}</a>`).join('')}
+              </p>
+            </div>
+          `).join('')}
+        </div>
+      </div>`;
   },
 
   _resourceGroup: function (title, list) {
