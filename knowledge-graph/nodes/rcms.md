@@ -5,6 +5,7 @@ type: system
 scope: core
 status: draft
 ---
+
 # RCMS（Recipe Management System）
 
 ## 职责（用自己的话写）

@@ -25,6 +25,19 @@ cd training/ai-platform && npm install && npm run dev
 # 打开 http://localhost:3000 → 🕸️ 知识图谱
 ```
 
+### 交互可视化（Archify 驱动）
+
+平台内嵌两张交互图（深色 blueprint 风格，节点可点击展开）：
+- **全厂系统地图**（知识图谱页）：从 `knowledge-graph/` 数据自动生成，编辑节点保存后自动重生成
+- **六个月学习地图**（总览页）：M1-M6 里程碑 × 38 任务
+
+```bash
+bash scripts/setup-archify.sh   # 首次安装渲染工具到 tools/archify(gitignore,约6.5MB)
+node scripts/gen-visuals.mjs    # 手动重新生成两张图
+```
+
+图 3（SECS/GEM 握手时序）和图 4（报警链路数据流）是 M1/M2 的学习产出，学到哪生成到哪。
+
 ## 📈 进度看板（每周日更新）
 
 | 里程碑 | 主题 | 状态 | 过关作品 |

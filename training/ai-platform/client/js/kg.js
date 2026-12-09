@@ -50,7 +50,13 @@ const KgPages = {
   },
 
   async overview() {
-    const [nodes, edges, cases] = await Promise.all([API.kgNodes(), API.kgEdges(), API.kgCases()]);
+    const [nodes, edges, cases, visuals] = await Promise.all([API.kgNodes(), API.kgEdges(), API.kgCases(), API.visuals()]);
+    const mapBlock = visuals.includes('system-map.html') ? `
+      <div class="visual-bar">
+        <h3>🗺️ 全厂系统地图(交互图,点击节点可展开)</h3>
+        <a class="btn-ghost" style="font-size:12px;padding:4px 12px" href="/visuals/system-map.html?theme=dark" target="_blank" rel="noopener">新窗口打开 ↗</a>
+      </div>
+      <iframe class="visual-frame" src="/visuals/system-map.html?theme=dark&embed=1" style="height:560px" title="全厂系统地图"></iframe>` : '';
     const groups = ['core', 'adjacent', 'outer'].map(scope => {
       const items = nodes.filter(n => n.scope === scope);
       if (!items.length) return '';
@@ -85,6 +91,7 @@ const KgPages = {
     return `
       <h1 class="page-title">🕸️ EAP 业务知识图谱</h1>
       <p class="page-sub">从你负责的系统向外辐射。每个节点回答三个问题:它为什么存在 / 消息什么含义 / 坏了怎么查。</p>
+      ${mapBlock}
       ${groups}
       <div class="card" style="margin-top:20px">
         <h3>🔀 系统关系(消息流)</h3>

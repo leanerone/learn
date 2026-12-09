@@ -37,6 +37,7 @@ const API = {
   // 进度
   progress: (userId, day) => API._fetch('/api/progress/' + userId + (day ? '?day=' + day : '')),
   // 知识图谱
+  visuals: () => API._fetch('/api/visuals'),
   kgNodes: () => API._fetch('/api/kg/nodes'),
   kgNode: (key) => API._fetch('/api/kg/nodes/' + key),
   kgSaveNode: (key, data) => API._fetch('/api/kg/nodes/' + key, { method: 'PUT', body: JSON.stringify(data) }),

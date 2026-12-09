@@ -7,9 +7,17 @@ const Pages = {
   dashboard: async function () {
     const u = Auth.get();
     if (!u) return '<p>请先登录</p>';
-    const [prog, nodes, cases, score] = await Promise.all([
-      API.progress(u.id), API.kgNodes(), API.kgCases(), API.quizScore(u.id)
+    const [prog, nodes, cases, score, visuals] = await Promise.all([
+      API.progress(u.id), API.kgNodes(), API.kgCases(), API.quizScore(u.id), API.visuals()
     ]);
+    const learnMapBlock = visuals.includes('learning-map.html') ? `
+      <div class="card fade-in" style="margin-top:20px;animation-delay:.12s">
+        <div class="visual-bar">
+          <h3>🗺️ 六个月学习地图(交互图)</h3>
+          <a class="btn-ghost" style="font-size:12px;padding:4px 12px" href="/visuals/learning-map.html?theme=dark" target="_blank" rel="noopener">新窗口打开 ↗</a>
+        </div>
+        <iframe class="visual-frame" src="/visuals/learning-map.html?theme=dark&embed=1" style="height:480px" title="六个月学习地图"></iframe>
+      </div>` : '';
     const checks = await API.listChecks(u.id);
     const doneSet = new Set(checks.map(c => c.task_id));
     const tasks = await API.listTasks();
@@ -71,6 +79,8 @@ const Pages = {
         </div>
       </div>
 
+      ${learnMapBlock}
+
       <div class="card fade-in" style="margin-top:20px;animation-delay:.15s">
         <h3>🔁 每周节奏</h3>
         <p style="font-size:13px;color:var(--muted);margin-top:8px;line-height:2">
@@ -107,9 +117,9 @@ const Pages = {
         <div class="card fade-in" style="animation-delay:.05s"><h3>📝 步骤</h3>
           <ol style="margin-top:10px;line-height:1.9">${task.steps.map(s => `<li>${esc(s)}</li>`).join('')}</ol></div>
         <div class="card fade-in" style="animation-delay:.1s"><h3>✅ 过关标准</h3>
-          <p style="background:#f0fdf4;border-left:3px solid var(--green);padding:12px;border-radius:6px;margin-top:10px;font-size:14px;color:#065f46">${esc(task.verification)}</p></div>
+          <p style="background:rgba(52,211,153,.08);border-left:3px solid var(--green);padding:12px;border-radius:6px;margin-top:10px;font-size:14px;color:var(--green)">${esc(task.verification)}</p></div>
         <div class="card fade-in" style="animation-delay:.15s"><h3>📦 交付物</h3>
-          <p style="background:#fffbeb;border-left:3px solid var(--orange);padding:12px;border-radius:6px;margin-top:10px;font-size:14px;color:#92400e">${esc(task.deliverable)}</p></div>
+          <p style="background:rgba(251,191,36,.08);border-left:3px solid var(--orange);padding:12px;border-radius:6px;margin-top:10px;font-size:14px;color:var(--orange)">${esc(task.deliverable)}</p></div>
         <div class="card fade-in" style="animation-delay:.2s">
           <h3>${done ? '✅ 已打卡' : '👆 完成了?'}</h3>
           <div style="margin-top:14px">
@@ -209,7 +219,7 @@ const Pages = {
         <h3>${title}</h3>
         <div class="grid grid-2" style="margin-top:14px">
           ${list.map(r => `
-            <div style="background:#eff6ff;border:1px solid var(--line);border-radius:8px;padding:14px">
+            <div style="background:var(--bg-soft);border:1px solid var(--line);border-radius:8px;padding:14px">
               <h4 style="color:var(--acc);margin-bottom:6px">${esc(r.title)}</h4>
               <p style="font-size:13px;color:var(--muted);margin-bottom:8px">${esc(r.description)}</p>
               <p style="font-size:12px;color:var(--muted)">${r.url ? '<a href="' + esc(r.url) + '" target="_blank" rel="noopener">🔗 打开</a>' : ''}</p>

@@ -211,9 +211,28 @@ app.get('/api/progress/:user_id', (req, res) => {
   });
 });
 
+// --- 可视化产物列表 ---
+app.get('/api/visuals', (req, res) => {
+  const dir = path.join(__dirname, '..', 'client', 'visuals');
+  if (!fs.existsSync(dir)) return res.json([]);
+  res.json(fs.readdirSync(dir).filter(f => f.endsWith('.html')));
+});
+
 // --- 知识图谱(文件存储,git 跟踪) ---
 const kg = require('./kg');
 const safeKey = k => /^[\w-]+$/.test(k);
+
+// 保存后延迟重生成系统地图(防抖,后台执行不阻塞请求)
+const { spawn } = require('child_process');
+let regenTimer = null;
+function scheduleVisualRegen() {
+  if (!fs.existsSync(path.join(repoRoot, 'tools', 'archify', 'bin', 'archify.mjs'))) return;
+  clearTimeout(regenTimer);
+  regenTimer = setTimeout(() => {
+    const p = spawn('node', [path.join(repoRoot, 'scripts', 'gen-visuals.mjs'), '--map-only'], { cwd: repoRoot, detached: true, stdio: 'ignore' });
+    p.unref();
+  }, 2000);
+}
 
 app.get('/api/kg/nodes', (req, res) => res.json(kg.listNodes()));
 
@@ -229,6 +248,7 @@ app.put('/api/kg/nodes/:key', (req, res) => {
   const { content, meta } = req.body;
   if (typeof content !== 'string') return res.status(400).json({ error: 'content required' });
   res.json(kg.saveNode(req.params.key, content, meta || {}));
+  scheduleVisualRegen();
 });
 
 app.get('/api/kg/edges', (req, res) => res.json(kg.listEdges()));
@@ -238,6 +258,7 @@ app.put('/api/kg/edges', (req, res) => {
   if (!Array.isArray(edges)) return res.status(400).json({ error: 'edges array required' });
   kg.saveEdges(edges);
   res.json({ ok: true });
+  scheduleVisualRegen();
 });
 
 app.get('/api/kg/cases', (req, res) => res.json(kg.listCases()));
