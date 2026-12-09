@@ -30,3 +30,7 @@ Thumbs.db
 dist/
 build/
 *.zip
+
+# 实战项目的上游 clone(只提交自己的改造代码和笔记)
+practice/*/ai-code-helper/
+practice/*/yu-ai-agent/

@@ -3,7 +3,7 @@ const db = require('./db');
 
 const resources = [
   // MCP 教程
-  {category:'MCP', title:'《2025 最全 MCP 协议教程》', author:'鱼皮', url:'https://www.bilibili.com/video/BV1xxxxxx', description:'约 1 小时,含写 MCP Server 实战,中文', duration:60, language:'zh', tags:JSON.stringify(['入门','实战'])},
+  {category:'MCP', title:'鱼皮 AI 资源大全:MCP 百科与教程', author:'鱼皮', url:'https://github.com/liyupi/ai-guide', description:'Agent Skills / RAG / MCP / A2A 知识百科 + 教程索引,中文', language:'zh', tags:JSON.stringify(['入门','实战'])},
   {category:'MCP', title:'MCP 官方文档', author:'Anthropic', url:'https://modelcontextprotocol.io', description:'协议规范、SDK、Server 列表的官方文档,英文', language:'zh', tags:JSON.stringify(['官方','规范'])},
   {category:'MCP', title:'《MCP Explained in 100 Seconds》', author:'Fireship', url:'https://www.youtube.com/watch?v=inezqNYj', description:'100 秒讲清 MCP 是什么', duration:2, language:'en', tags:JSON.stringify(['入门','科普'])},
 
@@ -24,6 +24,17 @@ const resources = [
 
   // MCP Server 仓库
   {category:'MCP', title:'Anthropic MCP Servers 仓库', author:'Anthropic', url:'https://github.com/modelcontextprotocol/servers', description:'官方 MCP Server 列表,直接抄作业', language:'en', tags:JSON.stringify(['官方','源码'])},
+
+  // 鱼皮开源精选(对应 refs/resources.md)
+  {category:'鱼皮开源', title:'ai-guide:AI 资源大全 + Vibe Coding 教程', author:'鱼皮', url:'https://github.com/liyupi/ai-guide', description:'22k+ star,Prompt 大全 / AI 工具用法 / 开发框架教程', language:'zh', tags:JSON.stringify(['资源','入门'])},
+  {category:'鱼皮开源', title:'codefather:编程宝典与学习路线', author:'鱼皮', url:'https://github.com/liyupi/codefather', description:'Java / AI 应用开发 / AI Agent 学习路线,对照职业路线图阶段 4-5', language:'zh', tags:JSON.stringify(['路线'])},
+  {category:'鱼皮开源', title:'ai-code-helper:LangChain4j 全栈实战(主线)', author:'鱼皮', url:'https://github.com/liyupi/ai-code-helper', description:'RAG / MCP / Tool Calling / Guardrail / SSE 全串联,配套 B 站视频 BV1X4GGziEyr', language:'zh', tags:JSON.stringify(['实战','Java','主线'])},
+  {category:'鱼皮开源', title:'ai-code-helper 配套视频教程', author:'鱼皮', url:'https://www.bilibili.com/video/BV1X4GGziEyr', description:'主线项目完整视频,边看边跑 practice/02', language:'zh', tags:JSON.stringify(['视频','实战'])},
+  {category:'鱼皮开源', title:'yu-ai-agent:Spring AI 超级智能体(进阶)', author:'鱼皮', url:'https://github.com/liyupi/yu-ai-agent', description:'ReAct 自主规划智能体 YuManus / PgVector / Ollama 本地部署', language:'zh', tags:JSON.stringify(['实战','Java','进阶'])},
+  {category:'鱼皮开源', title:'sql-mother:SQL 闯关自学', author:'鱼皮', url:'https://github.com/liyupi/sql-mother', description:'浏览器直接闯关,零安装;服务路线图阶段 3,在线版 sqlmother.yupi.icu', language:'zh', tags:JSON.stringify(['SQL','实战'])},
+  {category:'鱼皮开源', title:'mianshiya:面试鸭题库', author:'鱼皮', url:'https://github.com/liyupi/mianshiya', description:'含 AI Agent / RAG / MCP 面试题;在线版 mianshiya.com,服务阶段 5', language:'zh', tags:JSON.stringify(['面试'])},
+  {category:'鱼皮开源', title:'yupi-skill:个人经验蒸馏成 Agent Skill', author:'鱼皮', url:'https://github.com/liyupi/yupi-skill', description:'照着写自己的 eap-代码审查-SKILL.md', language:'zh', tags:JSON.stringify(['Skill','范本'])},
+  {category:'鱼皮开源', title:'free-programming-resources:免费编程资源大全', author:'鱼皮', url:'https://github.com/liyupi/free-programming-resources', description:'书籍 / 工具 / 面试题索引,当字典查', language:'zh', tags:JSON.stringify(['资源'])},
 ];
 
 const quizzes = [
@@ -57,6 +68,15 @@ const quizzes = [
   {category:'自动化', question:'cron 任务的最小粒度是?',
    options:JSON.stringify(['秒', '分钟', '小时', '天']),
    answer:1, explanation:'标准 cron 是分钟粒度'},
+  {category:'Java AI 主线', question:'RAG 的核心思路是?',
+   options:JSON.stringify(['让模型重新训练', '问答前先检索知识库片段注入上下文', '把模型部署到本地', '压缩提示词长度']),
+   answer:1, explanation:'RAG = 检索增强生成,先查资料再回答,对应 practice/02 的设备排障知识库'},
+  {category:'Java AI 主线', question:'Guardrail(安全护轨)在 ai-code-helper 里的作用是?',
+   options:JSON.stringify(['加速模型推理', '请求送模型前拦截敏感词与越权输入', '缓存对话记录', '生成前端页面']),
+   answer:1, explanation:'Guardrail 是输入侧安全检查,对应厂内合规红线:敏感数据不出厂'},
+  {category:'Java AI 主线', question:'SSE 在 AI 应用里解决什么问题?',
+   options:JSON.stringify(['数据库连接', '服务端向浏览器流式推送生成内容(打字机效果)', '文件上传', '定时任务调度']),
+   answer:1, explanation:'SSE = Server-Sent Events,让回答逐字流出而不是等全部生成完'},
 ];
 
 const insertRes = db.prepare(`INSERT INTO resources (category, title, author, url, description, duration, language, tags) VALUES (?, ?, ?, ?, ?, ?, ?, ?)`);
