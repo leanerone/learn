@@ -3,6 +3,7 @@
 const App = {
   routes: {
     dashboard: Pages.dashboard,
+    kg: KgPages.index,
     today: Pages.today,
     course: Pages.course,
     slides: Slides.listView,
@@ -111,7 +112,7 @@ const App = {
     app.innerHTML = '<div class="loading"><div class="spinner"></div><p>加载中...</p></div>';
     try {
       // 根据路由名决定 this 应绑定到哪个对象
-      const ctx = routeKey === 'slides' ? Slides : Pages;
+      const ctx = routeKey === 'slides' ? Slides : routeKey === 'kg' ? KgPages : Pages;
       const html = await fn.call(ctx);
       app.innerHTML = '<div class="fade-in">' + html + '</div>';
     } catch (e) {

@@ -210,6 +210,53 @@ app.get('/api/progress/:user_id', (req, res) => {
   });
 });
 
+// --- 知识图谱(文件存储,git 跟踪) ---
+const kg = require('./kg');
+const safeKey = k => /^[\w-]+$/.test(k);
+
+app.get('/api/kg/nodes', (req, res) => res.json(kg.listNodes()));
+
+app.get('/api/kg/nodes/:key', (req, res) => {
+  if (!safeKey(req.params.key)) return res.status(400).json({ error: 'invalid key' });
+  const node = kg.getNode(req.params.key);
+  if (!node) return res.status(404).json({ error: 'node not found' });
+  res.json(node);
+});
+
+app.put('/api/kg/nodes/:key', (req, res) => {
+  if (!safeKey(req.params.key)) return res.status(400).json({ error: 'invalid key' });
+  const { content, meta } = req.body;
+  if (typeof content !== 'string') return res.status(400).json({ error: 'content required' });
+  res.json(kg.saveNode(req.params.key, content, meta || {}));
+});
+
+app.get('/api/kg/edges', (req, res) => res.json(kg.listEdges()));
+
+app.put('/api/kg/edges', (req, res) => {
+  const { edges } = req.body;
+  if (!Array.isArray(edges)) return res.status(400).json({ error: 'edges array required' });
+  kg.saveEdges(edges);
+  res.json({ ok: true });
+});
+
+app.get('/api/kg/cases', (req, res) => res.json(kg.listCases()));
+
+app.get('/api/kg/cases/:file', (req, res) => {
+  const c = kg.getCase(req.params.file);
+  if (!c) return res.status(404).json({ error: 'case not found' });
+  res.json(c);
+});
+
+app.put('/api/kg/cases/:file', (req, res) => {
+  const { content, meta } = req.body;
+  if (typeof content !== 'string') return res.status(400).json({ error: 'content required' });
+  try {
+    res.json(kg.saveCase(req.params.file, content, meta || {}));
+  } catch (e) {
+    res.status(400).json({ error: e.message });
+  }
+});
+
 // 404
 app.use((req, res, next) => {
   if (req.path.startsWith('/api/')) return res.status(404).json({ error: 'API not found' });

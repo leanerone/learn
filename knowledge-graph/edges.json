@@ -1,0 +1,15 @@
+{
+  "note": "关系均为行业通用假设，标 verified=false 的必须用厂内真实链路核实后改 true",
+  "edges": [
+    { "from": "equipment", "to": "et-eap-ec", "relation": "SECS/GEM over HSMS", "label": "机台通讯", "verified": false },
+    { "from": "et-eap-ec", "to": "rcms", "relation": "配方下载/校验请求", "label": "配方链路", "verified": false },
+    { "from": "et-eap-ec", "to": "mes", "relation": "过站/状态上报", "label": "过站链路", "verified": false },
+    { "from": "et-eap-ec", "to": "fdc", "relation": "制程 trace 数据", "label": "侦测数据", "verified": false },
+    { "from": "et-eap-ec", "to": "apc", "relation": "量测数据/参数下发", "label": "控制闭环", "verified": false },
+    { "from": "et-eap-ec", "to": "spc", "relation": "统计数据", "label": "统计链路", "verified": false },
+    { "from": "automation-ui", "to": "et-eap-ec", "relation": "上下货指令", "label": "现场操作", "verified": false },
+    { "from": "automation-ui", "to": "mes", "relation": "Track In/Out 联动", "label": "过站触发", "verified": false },
+    { "from": "mes", "to": "rcms", "relation": "工单/配方指定", "label": "生产指令", "verified": false },
+    { "from": "secs-gem", "to": "hsms", "relation": "SECS-II 消息由 HSMS 承载", "label": "协议分层", "verified": true }
+  ]
+}

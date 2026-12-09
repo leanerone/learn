@@ -1,62 +1,61 @@
-# learn — EAP 工程师的 AI 学习库
+# learn — EAP 业务大脑
 
-> 面向半导体 EAP/CIM 工程师：从 AI 认知 → 动手实战 → 晋升证据的完整闭环。
-> 理论自己写，实战借开源（鱼皮项目 EAP 化改造），进度平台化。
+> 目标：把自己负责的系统（RCMS / ET EAP EC / AutomationUI）彻底搞明白，向外辐射全厂，
+> 同时具备代码级 AI 开发能力（C#）。学习和产出合一：知识图谱 + 故障案例库 + AI 排障助手。
+> 路线图：[docs/eap-business-brain-roadmap.md](docs/eap-business-brain-roadmap.md)（v2，2026-12 重规划）
 
 ## 🗺 仓库导航
 
-| 目录 | 内容 | 什么时候看 |
+| 目录 | 内容 | 什么时候用 |
 |---|---|---|
-| `AI-Knowledge-System.md` | AI 6 层知识体系（PLC→LLM 类比） | 入门第一份必读，≈30 min |
-| `Personal-AI-Assistant-Knowledge-Base.md` | 个人 AI 助手知识库 | 搭自己的工作流时 |
-| `Self-Assessment-Quiz.md` | 10 题自测 + 诊断分级 | 每学完一阶段测一次 |
-| `docs/eap-engineer-career-roadmap.md` | 阶段 0-5 学习/实战/晋升路线 | 定计划、查过关标准 |
-| `docs/eap-cim-ai-report.md` | EAP/CIM × AI 调研报告 | 找选题、写分享 |
-| `EAP-AI-Lecture-Script.md` / `.html` | 内部分享讲稿 | 教别人（最好的学习） |
-| `practice/` | **动手实战**（3 个项目任务卡） | 每周实战时间 |
-| `refs/resources.md` | 鱼皮开源资源精选索引 | 查字典、找教程 |
-| `training/ai-platform/` | 自建学习平台（资源/题库/任务） | 每周节奏的中枢 |
-| `training/ai-coding-share/` | AI Coding 分享讲师手册 | 准备培训 |
-| `skill/` | 4 个上游 Agent Skill 技能包（ppt-master / frontend-slides / codex-ppt / guizang，共 174MB，建议瘦身为引用，见下） | 做 PPT / 写自己的 EAP Skill |
+| `docs/eap-business-brain-roadmap.md` | **六个月进阶路线（当前执行版）** | 定计划、查里程碑和过关标准 |
+| `knowledge-graph/` | **业务知识图谱 + 故障案例库**（markdown，git 跟踪） | 每天上班带着问题填，周日更新状态 |
+| `practice/01-secs-parser/` | C# SECS 消息解析器（M1） | 下班代码时间 |
+| `practice/02-dify-to-code/` | Dify/n8n 工作流 C# 重写（M1） | 下班代码时间 |
+| `practice/03-knowledge-rag/` | 知识图谱 RAG + 评测（M2） | M2 开始 |
+| `training/ai-platform/` | 平台：知识图谱界面 + 资源 + 题库 + 打卡 | http://localhost:3000 |
+| `refs/resources.md` | 学习资源索引（鱼皮开源 + C# AI 栈） | 查字典 |
+| `AI-Knowledge-System.md` 等根目录文档 | 入门期知识体系（已归档，概念速查仍有用） | 给新人扫盲 |
+| `docs/eap-engineer-career-roadmap.md` | 入门版路线（v1，已被 v2 取代） | 参考 |
+| `skill/` | 4 个上游技能包（174MB，建议瘦身为引用） | 做 PPT |
 
 ## 🚀 快速开始
 
 ```bash
-# 学习平台（资源库 + 题库 + 任务）
 cd training/ai-platform && npm install && npm run dev
+# 打开 http://localhost:3000 → 🕸️ 知识图谱
 ```
 
 ## 📈 进度看板（每周日更新）
 
-| 阶段 | 主题 | 状态 | 过关证据 |
+| 里程碑 | 主题 | 状态 | 过关作品 |
 |---|---|---|---|
-| 0 | 基线 + 安全红线 | ⬜ 未开始 / 🔄 进行中 / ✅ | |
-| 1 | 设备通讯与状态模型 | | |
-| 2 | 异常下也可靠（Driver 分层/测试） | | |
-| 3 | CIM 业务 + SQL 排障（→ practice/03） | | |
-| 4 | 数据与 AI 试点（→ practice/01、02） | | |
-| 5 | 晋升证据库 | | |
+| M1 | 捡回 SECS/GEM + 拆低代码黑盒 | 🔄 进行中 | SECS 解析器 v1 + 手写问答 API + 核心节点 60% |
+| M2 | 全厂数据流 + RAG 评测 | ⬜ | AI 问答上线 + 全厂系统地图 |
+| M3 | 纵深 RCMS + Agent 排障 | ⬜ | 排障工作台 + 10 个案例 + 改善提案 |
+| M4-6 | 辐射外围 + 生产级 + 影响力 | ⬜ | 同事真实使用 + SOP 体系 + 月度分享 |
 
-自测得分记录：
+知识图谱节点状态：
 
-| 日期 | Quiz 得分 | 诊断 | 下一步 |
-|---|---|---|---|
-| | /10 | | |
+| 节点 | 状态 | 本周增量 |
+|---|---|---|
+| RCMS / ET-EAP-EC / AutomationUI | draft | |
+| SECS/GEM / HSMS | draft | |
+| MES / FDC / APC / SPC | draft | |
 
-## 🔁 每周学习循环（四步）
+## 🔁 每周节奏（≈15h）
 
-1. **读**：一个概念（本库知识体系 + `refs/resources.md` 对应延伸）
-2. **跑**：`practice/` 里一个小任务（跑通 → EAP 化改造）
-3. **测**：平台答题 / Quiz，更新上面的得分记录
-4. **证**：在任务卡的"证据库记录"里写一条（做了什么 / 产线价值 / 晋升材料一句话）
+- 工作日上班 1h：贴真实工作填知识图谱（追消息、问为什么）
+- 工作日下班 1h：C# 代码（practice/）
+- 周六上午 3h：平台开发
+- 周日晚上 2h：复盘 + 更新看板 + 准备分享
 
 ## ⚠️ 安全红线
 
-- 真实产线数据、客户代码、工艺参数一律不出厂、不进 AI 对话、不进 git
-- 练习全部用模拟/脱敏数据；API Key 用环境变量，不提交
+- 真实产线数据、客户代码、工艺参数不出厂、不进外部 AI 对话、不进 git
+- 案例/日志一律脱敏（机台号 EQP-XXX）；API Key 用环境变量
 
 ## 📦 skill/ 瘦身建议（待决定）
 
-`skill/` 里整包放了 4 个上游技能仓库（ppt-master-main 1.3 万文件、frontend-slides-main、codex-ppt-skill-main、guizang-ppt-skill-main），合计约 174MB，占仓库体积 99%。
-建议：从 git 跟踪中移除，只在 `refs/resources.md` 保留上游链接，需要时单独 clone 到本地（gitignore）。
-本地已用 partial clone + skip-worktree 跳过这些文件，日常学习不受影响。
+4 个上游技能仓库整包约 174MB，占仓库 99%。建议从 git 移除只留链接。
+本地已用 partial clone + skip-worktree 跳过，日常不受影响。

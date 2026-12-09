@@ -1,7 +1,17 @@
-# refs/resources.md — 鱼皮开源资源精选索引
+# refs/resources.md — 学习资源精选索引
 
 > 原则：**引用不搬运**。这里只存链接和"怎么用"，不把第三方仓库整包塞进本项目。
-> 来源：https://github.com/liyupi （2026-12 整理）
+> 2026-12 更新：主力技术栈 C#（.NET 8 + Semantic Kernel），鱼皮 Java 项目降为参考。
+
+## 0. C# AI 技术栈（当前主线）
+
+| 资源 | 用途 |
+|---|---|
+| [Semantic Kernel 文档](https://learn.microsoft.com/semantic-kernel/) | 微软官方 C# AI SDK：聊天/记忆/Function Calling/向量检索/RAG |
+| [ASP.NET Core 文档](https://learn.microsoft.com/aspnet/core) | Web API + SSE 流式 |
+| [Secs4Net](https://github.com/secs4net/secs4net) | C# SECS/GEM 开源实现，M1 解析器的编解码参考 |
+| [SEMI 标准目录](https://www.semi.org/en/standards) | E5(SECS-II)/E30(GEM)/E37(HSMS) 官方定义（部分需付费，优先找厂内公开资料） |
+| [Ollama](https://ollama.com) | 本地模型，高敏感场景备选 |
 
 ## A. 资源引用层（查字典用，填充平台资源库）
 
@@ -17,8 +27,8 @@
 
 | 仓库 | ⭐ | 技术栈 | 角色 |
 |---|---|---|---|
-| [ai-code-helper](https://github.com/liyupi/ai-code-helper) | 776 | Spring Boot 3.5 + Java 21 + LangChain4j + Vue 3 | **主线入门**：RAG / MCP / Tool Calling / Guardrail / SSE 全串联，小而精。本地代码在 `practice/02-eap-rag-assistant/ai-code-helper/`（gitignore） |
-| [yu-ai-agent](https://github.com/liyupi/yu-ai-agent) | 2.8k | Spring Boot 3 + Spring AI + Vue 3 | **主线进阶**：ReAct 自主规划智能体 YuManus、PgVector 向量检索、Ollama 本地部署 |
+| [ai-code-helper](https://github.com/liyupi/ai-code-helper) | 776 | Spring Boot 3.5 + Java 21 + LangChain4j + Vue 3 | **架构参考**（已降级，主力改 C#）：RAG / MCP / Tool Calling / Guardrail / SSE 的工程组织方式值得抄。本地代码在 `practice/_reference/ai-code-helper/`（gitignore） |
+| [yu-ai-agent](https://github.com/liyupi/yu-ai-agent) | 2.8k | Spring Boot 3 + Spring AI + Vue 3 | **架构参考**：ReAct 自主规划智能体 YuManus、PgVector 向量检索、Ollama 本地部署 |
 | [sql-mother](https://github.com/liyupi/sql-mother) | 4.5k | Vue 3 + sql.js (WASM) | SQL 闯关自学，零安装；在线版 http://sqlmother.yupi.icu 。服务阶段 3 SQL 排障训练 |
 | [yu-ai-learn](https://github.com/liyupi/yu-ai-learn) | 157 | Taro + FastAPI + DeepSeek | AI 闯关学习小程序：参考其出题 / 闯关 / 复盘机制升级 `training/ai-platform` |
 | [coder-test](https://github.com/liyupi/coder-test) | 207 | Spring Boot 3 + LangChain4j + Vue 3 | AI 技术练兵场：参考 AI 生成关卡 + 成长记录设计 |

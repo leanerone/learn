@@ -31,6 +31,5 @@ dist/
 build/
 *.zip
 
-# 实战项目的上游 clone(只提交自己的改造代码和笔记)
-practice/*/ai-code-helper/
-practice/*/yu-ai-agent/
+# 实战参考的上游 clone(只提交自己的代码和笔记)
+practice/_reference/
