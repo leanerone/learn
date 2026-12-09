@@ -37,7 +37,10 @@ app.use('/archive', express.static(path.join(repoRoot, 'archive')));
 // --- Users ---
 app.get('/api/users', (req, res) => {
   const db = require('./db');
-  const users = db.prepare('SELECT * FROM users ORDER BY id').all();
+  const users = db.prepare(`SELECT u.*,
+      (SELECT COUNT(*) FROM checks c WHERE c.user_id = u.id) AS checks,
+      (SELECT COUNT(*) FROM notes n WHERE n.user_id = u.id) AS notes
+    FROM users u ORDER BY u.id`).all();
   res.json(users);
 });
 

@@ -31,6 +31,23 @@ function readDir(dir, filter) {
     });
 }
 
+function summarize(body) {
+  for (const raw of body.split(/\r?\n/)) {
+    const l = raw.trim();
+    if (!l || /^[#\-|>`（(]/.test(l) || l.startsWith('```')) continue;
+    const clean = l.replace(/\*\*/g, '').replace(/`/g, '');
+    if (clean.length < 10) continue;
+    return clean.length > 84 ? clean.slice(0, 84) + '…' : clean;
+  }
+  return '';
+}
+
+function openQuestions(body) {
+  return (body.match(/^\s*- \[ \] .+$/gm) || [])
+    .map(l => l.replace(/^\s*- \[ \] /, '').trim())
+    .filter(Boolean);
+}
+
 const kg = {
   listNodes() {
     return readDir(NODES_DIR).map(n => ({
@@ -39,7 +56,9 @@ const kg = {
       type: n.type || 'system',
       scope: n.scope || 'outer',
       status: n.status || 'draft',
-      file: n.file
+      file: n.file,
+      summary: summarize(n.content),
+      questions: openQuestions(n.content).slice(0, 6)
     }));
   },
   getNode(key) {

@@ -3,37 +3,47 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>EAP 业务大脑 · 知识图谱 + AI 排障</title>
+<title>EAP 业务大脑 · 知识库 + 实战路线</title>
 <link rel="stylesheet" href="/css/main.css">
 </head>
 <body>
 
-<!-- 顶栏 -->
 <header class="topbar">
-  <a class="brand" href="#/dashboard">
-    <span class="dot"></span>
+  <a class="brand" href="#/home">
+    <span class="logo">🧠</span>
     <span class="brand-name">EAP 业务大脑</span>
-    <span class="brand-sub">RCMS · ET EAP EC · AutomationUI</span>
   </a>
   <nav class="nav" id="nav">
-    <a href="#/dashboard" data-route="dashboard">🧠 总览</a>
-    <a href="#/kg" data-route="kg">🕸️ 知识图谱</a>
-    <a href="#/roadmap" data-route="roadmap">🛠️ 实战路线</a>
-    <a href="#/resources" data-route="resources">📚 资源</a>
-    <a href="#/notes" data-route="notes">📝 笔记</a>
-    <a href="#/quiz" data-route="quiz">✅ 自检</a>
+    <a href="#/home" data-route="home">首页</a>
+    <a href="#/kb" data-route="kb">知识库</a>
+    <a href="#/path" data-route="path">学习路线</a>
+    <a href="#/res" data-route="res">资源</a>
+    <a href="#/me" data-route="me">我的</a>
   </nav>
-  <div class="user-area">
-    <span id="userBadge" class="user-badge"></span>
-  </div>
+  <span class="topbar-spacer"></span>
+  <button class="search-trigger" id="searchBtn" title="搜索 (Ctrl K)">
+    <span>🔍 搜索节点 / 案例 / 任务 / 资源</span>
+    <kbd>Ctrl K</kbd>
+  </button>
+  <button class="icon-btn" id="themeToggle" title="切换深浅色">🌙</button>
+  <button id="userBadge" class="user-badge"></button>
 </header>
 
-<!-- 用户首次登录浮层 -->
+<div id="searchModal" class="search-modal hidden">
+  <div class="search-panel">
+    <input id="searchInput" placeholder="搜索知识节点、故障案例、任务、资源、笔记…" autocomplete="off" />
+    <div class="search-results" id="searchResults"></div>
+    <div class="search-foot">
+      <span>↑↓ 选择</span><span>↵ 打开</span><span>Esc 关闭</span>
+    </div>
+  </div>
+</div>
+
 <div id="loginModal" class="modal hidden">
   <div class="modal-card">
     <h2>🧠 欢迎使用 EAP 业务大脑</h2>
-    <p>把自己负责的系统彻底搞明白,再向外辐射全厂。起个名字开始。</p>
-    <input id="loginName" placeholder="例如:小赵  /  admin  /  你的英文名" />
+    <p>把自己负责的系统彻底搞明白，再向外辐射全厂。起个名字开始。</p>
+    <input id="loginName" placeholder="例如：小赵 / admin / 你的英文名" />
     <select id="loginAvatar">
       <option value="🦊">🦊 狐狸</option>
       <option value="🐼">🐼 熊猫</option>
@@ -42,26 +52,22 @@
       <option value="🚀">🚀 火箭</option>
       <option value="⚡">⚡ 闪电</option>
     </select>
-    <button id="loginBtn" class="btn-primary">开始 →</button>
+    <button id="loginBtn" class="btn btn-primary" style="width:100%;justify-content:center">开始 →</button>
   </div>
 </div>
 
-<!-- 主内容 -->
 <main id="app" class="app">
-  <div class="loading">
-    <div class="spinner"></div>
-    <p>加载中...</p>
-  </div>
+  <div class="loading"><div class="spinner"></div><p>加载中…</p></div>
 </main>
 
 <footer>
-  <p>© 2026 EAP 业务大脑 · 知识源:<code>knowledge-graph/</code>(git 跟踪) · 个人数据:<code>./data/ai-platform.db</code></p>
+  <p>© 2026 EAP 业务大脑 · 知识源 <code>knowledge-graph/</code>（git 跟踪）· 个人数据 <code>data/ai-platform.db</code></p>
 </footer>
 
 <script src="/js/api.js"></script>
+<script src="/js/shell.js"></script>
 <script src="/js/pages.js"></script>
 <script src="/js/kg.js"></script>
 <script src="/js/app.js"></script>
-
 </body>
 </html>
