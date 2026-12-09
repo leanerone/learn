@@ -632,7 +632,10 @@ const Graph = {
       const hit = e.target.closest('.g-hit');
       this.pan = { sx: e.clientX, sy: e.clientY, ox: this.tf.x, oy: this.tf.y, moved: false, edge: hit ? hit.parentNode.dataset.key : null };
     }
-    if (e.pointerType === 'mouse') this.svgEl.setPointerCapture(e.pointerId);
+    // 捕获失败（例如合成事件 / 指针已被释放）不应阻断拖拽和平移
+    if (e.pointerType === 'mouse') {
+      try { this.svgEl.setPointerCapture(e.pointerId); } catch (err) { /* 忽略捕获失败 */ }
+    }
   },
 
   onMove(e) {
