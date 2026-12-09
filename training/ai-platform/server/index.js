@@ -56,6 +56,18 @@ app.post('/api/users', (req, res) => {
   }
 });
 
+// 改昵称 / 头像(首次进入自动建档,之后在这里改名)
+app.put('/api/users/:id', (req, res) => {
+  const db = require('./db');
+  const { display_name, avatar } = req.body;
+  const name = String(display_name || '').trim();
+  if (!name) return res.status(400).json({ error: 'display_name required' });
+  db.prepare('UPDATE users SET display_name = ?, avatar = ? WHERE id = ?').run(name, avatar || '🦊', req.params.id);
+  const user = db.prepare('SELECT * FROM users WHERE id = ?').get(req.params.id);
+  if (!user) return res.status(404).json({ error: 'user not found' });
+  res.json(user);
+});
+
 // --- Tasks ---
 app.get('/api/tasks', (req, res) => {
   const db = require('./db');
@@ -214,6 +226,20 @@ app.get('/api/progress/:user_id', (req, res) => {
   });
 });
 
+// --- 归档讲义(只读,只开放目录里列出的文件) ---
+const docs = require('./docs');
+
+app.get('/api/docs', (req, res) => res.json(docs.list()));
+
+app.get('/api/docs/slides', (req, res) => res.json(docs.slides()));
+
+app.get('/api/docs/:file', (req, res) => {
+  if (!/^[\w\-.]+\.md$/.test(req.params.file)) return res.status(400).json({ error: 'invalid file' });
+  const doc = docs.get(req.params.file);
+  if (!doc) return res.status(404).json({ error: 'doc not found' });
+  res.json(doc);
+});
+
 // --- 可视化产物列表 ---
 app.get('/api/visuals', (req, res) => {
   const dir = path.join(__dirname, '..', 'client', 'visuals');
@@ -225,18 +251,6 @@ app.get('/api/visuals', (req, res) => {
 const kg = require('./kg');
 const safeKey = k => /^[\w-]+$/.test(k);
 
-// 保存后延迟重生成系统地图(防抖,后台执行不阻塞请求)
-const { spawn } = require('child_process');
-let regenTimer = null;
-function scheduleVisualRegen() {
-  if (!fs.existsSync(path.join(repoRoot, 'tools', 'archify', 'bin', 'archify.mjs'))) return;
-  clearTimeout(regenTimer);
-  regenTimer = setTimeout(() => {
-    const p = spawn('node', [path.join(repoRoot, 'scripts', 'gen-visuals.mjs'), '--map-only'], { cwd: repoRoot, detached: true, stdio: 'ignore' });
-    p.unref();
-  }, 2000);
-}
-
 app.get('/api/kg/nodes', (req, res) => res.json(kg.listNodes()));
 
 app.get('/api/kg/nodes/:key', (req, res) => {
@@ -246,14 +260,26 @@ app.get('/api/kg/nodes/:key', (req, res) => {
   res.json(node);
 });
 
+// 新建节点时正文可以为空，由前端带上「职责 / 上下游 / 典型故障 / 待搞清的问题 / 笔记」模板
 app.put('/api/kg/nodes/:key', (req, res) => {
   if (!safeKey(req.params.key)) return res.status(400).json({ error: 'invalid key' });
   const { content, meta } = req.body;
   if (typeof content !== 'string') return res.status(400).json({ error: 'content required' });
   res.json(kg.saveNode(req.params.key, content, meta || {}));
-  scheduleVisualRegen();
 });
 
+// 整张图：关系 + 外部节点 + 布局（前端图谱视图直接读写，不需要再生成中间产物）
+app.get('/api/kg/graph', (req, res) => res.json(kg.getGraph()));
+
+app.put('/api/kg/graph', (req, res) => {
+  try {
+    res.json(kg.saveGraph(req.body || {}));
+  } catch (e) {
+    res.status(400).json({ error: e.message });
+  }
+});
+
+// 兼容旧调用：只更新关系
 app.get('/api/kg/edges', (req, res) => res.json(kg.listEdges()));
 
 app.put('/api/kg/edges', (req, res) => {
@@ -261,7 +287,6 @@ app.put('/api/kg/edges', (req, res) => {
   if (!Array.isArray(edges)) return res.status(400).json({ error: 'edges array required' });
   kg.saveEdges(edges);
   res.json({ ok: true });
-  scheduleVisualRegen();
 });
 
 app.get('/api/kg/cases', (req, res) => res.json(kg.listCases()));

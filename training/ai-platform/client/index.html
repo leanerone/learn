@@ -3,71 +3,133 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>EAP 业务大脑 · 知识库 + 实战路线</title>
+<meta name="description" content="EAP 业务大脑 · AI 学习平台：六个月进阶路线、业务知识图谱、AI 入门课程与自检题库">
+<title>EAP 业务大脑 · AI 学习平台</title>
 <link rel="stylesheet" href="/css/main.css">
+<script>
+// 首屏防闪烁:渲染之前先按已保存的偏好定好主题(默认浅色)
+(function () {
+  if (localStorage.getItem('eap-brain-theme') === 'dark') document.documentElement.setAttribute('data-theme', 'dark');
+})();
+</script>
 </head>
 <body>
 
+<button class="skip-link" id="skipLink">跳到正文</button>
+
 <header class="topbar">
-  <a class="brand" href="#/home">
-    <span class="logo">🧠</span>
-    <span class="brand-name">EAP 业务大脑</span>
-  </a>
-  <nav class="nav" id="nav">
-    <a href="#/home" data-route="home">首页</a>
-    <a href="#/kb" data-route="kb">知识库</a>
-    <a href="#/path" data-route="path">学习路线</a>
-    <a href="#/res" data-route="res">资源</a>
-    <a href="#/me" data-route="me">我的</a>
-  </nav>
-  <span class="topbar-spacer"></span>
-  <button class="search-trigger" id="searchBtn" title="搜索 (Ctrl K)">
-    <span>🔍 搜索节点 / 案例 / 任务 / 资源</span>
-    <kbd>Ctrl K</kbd>
-  </button>
-  <button class="icon-btn" id="themeToggle" title="切换深浅色">🌙</button>
-  <button id="userBadge" class="user-badge"></button>
+  <div class="topbar-inner">
+    <a class="brand" href="#/home" aria-label="EAP 业务大脑 · 首页">
+      <svg class="brand-mark" width="34" height="34" viewBox="0 0 32 32" aria-hidden="true">
+        <defs>
+          <linearGradient id="brandGrad" x1="0" y1="0" x2="1" y2="1">
+            <stop offset="0" stop-color="#6366f1"/><stop offset="1" stop-color="#06b6d4"/>
+          </linearGradient>
+        </defs>
+        <rect width="32" height="32" rx="9" fill="url(#brandGrad)"/>
+        <g fill="none" stroke="#fff" stroke-width="1.8" stroke-linecap="round" opacity=".9">
+          <path d="M16 11.4 10.6 19.6M16 11.4l5.4 8.2M11.8 22h8.4"/>
+        </g>
+        <g fill="#fff">
+          <circle cx="16" cy="10" r="2.6"/><circle cx="10" cy="22" r="2.6"/><circle cx="22" cy="22" r="2.6"/>
+        </g>
+      </svg>
+      <span class="brand-text"><b>EAP 业务大脑</b><small>AI 学习平台</small></span>
+    </a>
+
+    <nav class="nav" id="nav" aria-label="主导航">
+      <a href="#/home" data-route="home">首页</a>
+      <a href="#/path" data-route="path">学习路线</a>
+      <a href="#/kb" data-route="kb">知识库</a>
+      <a href="#/course" data-route="course">课程</a>
+      <a href="#/res" data-route="res">资源</a>
+      <a href="#/quiz" data-route="quiz">自检</a>
+      <a href="#/me" data-route="me">我的</a>
+    </nav>
+
+    <div class="topbar-actions">
+      <button class="search-trigger" id="searchBtn" aria-label="搜索（Ctrl K）">
+        <span id="searchIcon"></span><span class="search-trigger-text">搜索</span><kbd>Ctrl K</kbd>
+      </button>
+      <button class="icon-btn" id="themeToggle" aria-label="切换深浅色"></button>
+      <button class="user-chip" id="userBadge" aria-label="个人资料"></button>
+      <button class="icon-btn menu-btn" id="menuBtn" aria-label="打开菜单" aria-expanded="false"></button>
+    </div>
+  </div>
+  <div class="reading-progress" id="readingProgress" aria-hidden="true"></div>
 </header>
 
-<div id="searchModal" class="search-modal hidden">
-  <div class="search-panel">
-    <input id="searchInput" placeholder="搜索知识节点、故障案例、任务、资源、笔记…" autocomplete="off" />
-    <div class="search-results" id="searchResults"></div>
-    <div class="search-foot">
-      <span>↑↓ 选择</span><span>↵ 打开</span><span>Esc 关闭</span>
+<div class="drawer" id="drawer" hidden>
+  <div class="drawer-backdrop" data-drawer-close></div>
+  <nav class="drawer-panel" aria-label="移动端导航">
+    <a href="#/home" data-route="home">首页</a>
+    <a href="#/path" data-route="path">学习路线</a>
+    <a href="#/kb" data-route="kb">知识库</a>
+    <a href="#/course" data-route="course">课程</a>
+    <a href="#/res" data-route="res">资源</a>
+    <a href="#/quiz" data-route="quiz">自检</a>
+    <a href="#/me" data-route="me">我的</a>
+  </nav>
+</div>
+
+<main id="app" class="app" tabindex="-1"></main>
+
+<footer class="footer">
+  <div class="container footer-inner">
+    <div class="footer-brand">
+      <svg width="22" height="22" viewBox="0 0 32 32" aria-hidden="true">
+        <rect width="32" height="32" rx="9" fill="url(#brandGrad)"/>
+        <g fill="none" stroke="#fff" stroke-width="1.8" stroke-linecap="round" opacity=".9">
+          <path d="M16 11.4 10.6 19.6M16 11.4l5.4 8.2M11.8 22h8.4"/>
+        </g>
+        <g fill="#fff">
+          <circle cx="16" cy="10" r="2.6"/><circle cx="10" cy="22" r="2.6"/><circle cx="22" cy="22" r="2.6"/>
+        </g>
+      </svg>
+      <span>EAP 业务大脑</span>
+    </div>
+    <p>知识源 <code>knowledge-graph/</code>（git 跟踪）· 个人数据 <code>data/ai-platform.db</code> · 案例与日志一律脱敏</p>
+  </div>
+</footer>
+
+<div id="searchModal" class="palette" hidden>
+  <div class="palette-panel" role="dialog" aria-label="站内搜索">
+    <div class="palette-input">
+      <span id="paletteIcon"></span>
+      <input id="searchInput" placeholder="搜索知识节点、案例、任务、课程、资源…" autocomplete="off" aria-label="搜索关键词">
+      <kbd>Esc</kbd>
+    </div>
+    <div class="palette-results" id="searchResults"></div>
+    <div class="palette-foot">
+      <span><kbd>↑</kbd><kbd>↓</kbd> 选择</span><span><kbd>↵</kbd> 打开</span><span><kbd>Esc</kbd> 关闭</span>
     </div>
   </div>
 </div>
 
-<div id="loginModal" class="modal hidden">
-  <div class="modal-card">
-    <h2>🧠 欢迎使用 EAP 业务大脑</h2>
-    <p>把自己负责的系统彻底搞明白，再向外辐射全厂。起个名字开始。</p>
-    <input id="loginName" placeholder="例如：小赵 / admin / 你的英文名" />
-    <select id="loginAvatar">
-      <option value="🦊">🦊 狐狸</option>
-      <option value="🐼">🐼 熊猫</option>
-      <option value="🦉">🦉 猫头鹰</option>
-      <option value="🐯">🐯 老虎</option>
-      <option value="🚀">🚀 火箭</option>
-      <option value="⚡">⚡ 闪电</option>
-    </select>
-    <button id="loginBtn" class="btn btn-primary" style="width:100%;justify-content:center">开始 →</button>
+<div id="profileModal" class="modal" hidden>
+  <div class="modal-card" role="dialog" aria-label="个人资料">
+    <button class="modal-close" data-modal-close aria-label="关闭"></button>
+    <h2>个人资料</h2>
+    <p>打卡记录和笔记都保存在本机，跟着这个昵称走。</p>
+    <label for="profileName">昵称</label>
+    <input id="profileName" maxlength="20" placeholder="例如：小赵">
+    <label for="profileAvatar">头像</label>
+    <div class="avatar-picker" id="profileAvatar"></div>
+    <div id="otherProfiles"></div>
+    <button class="btn btn-primary btn-block" id="profileSave">保存</button>
+    <button class="btn btn-ghost btn-block" id="profileNew">另建一个档案</button>
   </div>
 </div>
 
-<main id="app" class="app">
-  <div class="loading"><div class="spinner"></div><p>加载中…</p></div>
-</main>
+<div class="toast-wrap" id="toastWrap" aria-live="polite"></div>
 
-<footer>
-  <p>© 2026 EAP 业务大脑 · 知识源 <code>knowledge-graph/</code>（git 跟踪）· 个人数据 <code>data/ai-platform.db</code></p>
-</footer>
-
+<script src="/js/icons.js"></script>
 <script src="/js/api.js"></script>
+<script src="/js/markdown.js"></script>
 <script src="/js/shell.js"></script>
 <script src="/js/pages.js"></script>
 <script src="/js/kg.js"></script>
+<script src="/js/graph.js"></script>
 <script src="/js/app.js"></script>
 </body>
 </html>

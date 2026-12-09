@@ -75,14 +75,71 @@ const kg = {
     fs.writeFileSync(p, serialize(meta, content), 'utf8');
     return kg.getNode(key);
   },
-  listEdges() {
+  // edges.json 整体：edges 关系 + external 外部节点（没有 md 文件的端点，如机台）+ layout 图谱布局
+  readGraph() {
     const p = path.join(KG_DIR, 'edges.json');
-    return fs.existsSync(p) ? JSON.parse(fs.readFileSync(p, 'utf8')).edges : [];
+    const raw = fs.existsSync(p) ? JSON.parse(fs.readFileSync(p, 'utf8')) : {};
+    return {
+      note: typeof raw.note === 'string' ? raw.note : '',
+      edges: Array.isArray(raw.edges) ? raw.edges : [],
+      external: Array.isArray(raw.external) ? raw.external : [],
+      layout: raw.layout && typeof raw.layout === 'object' ? raw.layout : {}
+    };
+  },
+  listEdges() {
+    return kg.readGraph().edges;
+  },
+  getGraph() {
+    const g = kg.readGraph();
+    // 手写 edges.json 时可能引用了既没有节点文件、也没登记的外部端点：补一个占位，保证图能画出来
+    const known = new Set([...kg.listNodes().map(n => n.key), ...g.external.map(x => x.id)]);
+    g.edges.forEach(e => [e.from, e.to].forEach(id => {
+      if (id && !known.has(id)) { known.add(id); g.external.push({ id, name: id, note: '', derived: true }); }
+    }));
+    return g;
+  },
+  // 保存整张图。保持文件原有的书写风格（每条关系一行），关系没改动时不会产生多余的 diff
+  saveGraph(data) {
+    const old = kg.readGraph();
+    const text = v => (typeof v === 'string' ? v.trim() : '');
+    const isId = v => typeof v === 'string' && /^[\w-]+$/.test(v);
+    const edges = (Array.isArray(data.edges) ? data.edges : [])
+      .filter(e => e && isId(e.from) && isId(e.to) && e.from !== e.to)
+      .map(e => ({ from: e.from, to: e.to, relation: text(e.relation), label: text(e.label), verified: !!e.verified }));
+    const external = [];
+    (Array.isArray(data.external) ? data.external : []).forEach(x => {
+      if (x && isId(x.id) && !external.some(y => y.id === x.id)) external.push({ id: x.id, name: text(x.name) || x.id, note: text(x.note) });
+    });
+    const pos = v => (v && typeof v.x === 'number' && typeof v.y === 'number' && isFinite(v.x) && isFinite(v.y) ? { x: Math.round(v.x), y: Math.round(v.y) } : null);
+    const layout = {};
+    if (data.layout && typeof data.layout === 'object') {
+      if (isId(data.layout.root)) layout.root = data.layout.root;
+      if (data.layout.positions && typeof data.layout.positions === 'object') {
+        layout.positions = {};
+        Object.entries(data.layout.positions).forEach(([view, pts]) => {
+          if (!/^[\w-]+$/.test(view) || !pts || typeof pts !== 'object') return;
+          const clean = {};
+          Object.entries(pts).forEach(([id, p]) => { if (isId(id) && pos(p)) clean[id] = pos(p); });
+          if (Object.keys(clean).length) layout.positions[view] = clean;
+        });
+      }
+    }
+    const q = JSON.stringify;
+    const line = o => '{ ' + Object.entries(o).map(([k, v]) => `${q(k)}: ${q(v)}`).join(', ') + ' }';
+    const out = [
+      `  "note": ${q(old.note)}`,
+      `  "edges": [\n${edges.map(e => '    ' + line(e)).join(',\n')}\n  ]`,
+      `  "external": [\n${external.map(x => '    ' + line(x)).join(',\n')}\n  ]`,
+      `  "layout": ${JSON.stringify(layout, null, 2).replace(/\n/g, '\n  ')}`
+    ].join(',\n');
+    // 沿用文件原有的换行风格，避免保存后整份文件的行尾发生变化
+    const file = path.join(KG_DIR, 'edges.json');
+    const eol = fs.existsSync(file) && fs.readFileSync(file, 'utf8').includes('\r\n') ? '\r\n' : '\n';
+    fs.writeFileSync(file, `{\n${out}\n}\n`.replace(/\n/g, eol), 'utf8');
+    return { edges: edges.length, external: external.length };
   },
   saveEdges(edges) {
-    const p = path.join(KG_DIR, 'edges.json');
-    const old = fs.existsSync(p) ? JSON.parse(fs.readFileSync(p, 'utf8')) : {};
-    fs.writeFileSync(p, JSON.stringify({ ...old, edges }, null, 2), 'utf8');
+    kg.saveGraph({ ...kg.readGraph(), edges });
   },
   listCases() {
     return readDir(CASES_DIR).map(c => ({

@@ -11,5 +11,9 @@
     { "from": "automation-ui", "to": "mes", "relation": "Track In/Out 联动", "label": "过站触发", "verified": false },
     { "from": "mes", "to": "rcms", "relation": "工单/配方指定", "label": "生产指令", "verified": false },
     { "from": "secs-gem", "to": "hsms", "relation": "SECS-II 消息由 HSMS 承载", "label": "协议分层", "verified": true }
-  ]
+  ],
+  "external": [
+    { "id": "equipment", "name": "机台", "note": "Etch 等工艺设备" }
+  ],
+  "layout": {}
 }

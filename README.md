@@ -13,7 +13,7 @@
 | `practice/01-secs-parser/` | C# SECS 消息解析器（M1） | 下班代码时间 |
 | `practice/02-dify-to-code/` | Dify/n8n 工作流 C# 重写（M1） | 下班代码时间 |
 | `practice/03-knowledge-rag/` | 知识图谱 RAG + 评测（M2） | M2 开始 |
-| `training/ai-platform/` | 平台：知识图谱界面 + 资源 + 题库 + 打卡 | http://localhost:3000 |
+| `training/ai-platform/` | 平台：学习路线 + 知识库 + 课程 + 资源 + 自检（纯 HTML/CSS/JS，无构建步骤） | http://localhost:3000 |
 | `refs/resources.md` | 学习资源索引（C# AI 栈 + 鱼皮架构参考） | 查字典 |
 | `archive/` | 入门期资料归档（知识体系/讲稿/自测/v1 路线/调研报告），给新人扫盲用 | 培训新人 |
 | `skill/` | 4 个上游技能包（174MB，建议瘦身为引用） | 做 PPT |
@@ -22,19 +22,21 @@
 
 ```bash
 cd training/ai-platform && npm install && npm run dev
-# 打开 http://localhost:3000 → 🕸️ 知识图谱
+# 打开 http://localhost:3000 → 首页
 ```
 
-### 交互可视化（Archify 驱动）
+平台页面：首页（继续学习 + 路线概览）、学习路线（里程碑 × 任务，任务可直接打卡）、知识库（系统节点文档 + 可编辑知识图谱 + 排障案例，「待搞清的问题」勾选后回写 md）、课程（`archive/` 讲义的站内阅读）、资源、自检、我的（笔记 / 进度 / 个人资料）。
+首次进入自动建一个本地档案（可在「我的」里改名或切换）；顶部 `Ctrl K` 搜索全站，右上角切换深浅色。
 
-平台内嵌两张交互图（深色 blueprint 风格，节点可点击展开）：
-- **全厂系统地图**（知识图谱页）：从 `knowledge-graph/` 数据自动生成，编辑节点保存后自动重生成
-- **六个月学习地图**（总览页）：M1-M6 里程碑 × 38 任务
+### 交互可视化（站内原生知识图谱）
 
-```bash
-bash scripts/setup-archify.sh   # 首次安装渲染工具到 tools/archify(gitignore,约6.5MB)
-node scripts/gen-visuals.mjs    # 手动重新生成两张图
-```
+不依赖外部渲染工具，图谱直接由 `knowledge-graph/` 的数据在浏览器里自动整理，深浅色跟随站点主题：
+
+- **全厂系统地图**（首页、知识库总览）：自动排成逻辑图，可切换思维导图，支持平移 / 缩放，点节点直接打开文档
+- **图谱编辑器**（知识库 → 左侧「知识图谱」）：节点可拖动，关系可以直接在图上连线、增删改并标注是否已核实，也可以新建系统 / 协议 / 外部节点（如机台）；关系、外部节点和手工布局保存后写回 `knowledge-graph/edges.json`，节点文档仍在 `knowledge-graph/nodes/`
+- **六个月学习地图**（学习路线页）：里程碑 × 任务自动生成思维导图，任务打卡状态直接反映在图上
+
+`scripts/` 下的 Archify 脚本和 `training/ai-platform/client/visuals/` 的旧生成页已不再被平台引用，保留备查，确认不需要后可删除。
 
 图 3（SECS/GEM 握手时序）和图 4（报警链路数据流）是 M1/M2 的学习产出，学到哪生成到哪。
 

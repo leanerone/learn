@@ -13,6 +13,7 @@ const API = {
   // 用户
   listUsers: () => API._fetch('/api/users'),
   createUser: (data) => API._fetch('/api/users', { method: 'POST', body: JSON.stringify(data) }),
+  updateUser: (id, data) => API._fetch('/api/users/' + id, { method: 'PUT', body: JSON.stringify(data) }),
   // 任务
   listTasks: (params = {}) => {
     const qs = new URLSearchParams(params).toString();
@@ -37,14 +38,19 @@ const API = {
   // 进度
   progress: (userId, day) => API._fetch('/api/progress/' + userId + (day ? '?day=' + day : '')),
   // 知识图谱
-  visuals: () => API._fetch('/api/visuals'),
   kgNodes: () => API._fetch('/api/kg/nodes'),
   kgNode: (key) => API._fetch('/api/kg/nodes/' + key),
   kgSaveNode: (key, data) => API._fetch('/api/kg/nodes/' + key, { method: 'PUT', body: JSON.stringify(data) }),
-  kgEdges: () => API._fetch('/api/kg/edges'),
+  // 整张图：关系 + 外部节点 + 布局
+  kgGraph: () => API._fetch('/api/kg/graph'),
+  kgSaveGraph: (data) => API._fetch('/api/kg/graph', { method: 'PUT', body: JSON.stringify(data) }),
   kgCases: () => API._fetch('/api/kg/cases'),
   kgCase: (file) => API._fetch('/api/kg/cases/' + encodeURIComponent(file)),
-  kgSaveCase: (file, data) => API._fetch('/api/kg/cases/' + encodeURIComponent(file), { method: 'PUT', body: JSON.stringify(data) })
+  kgSaveCase: (file, data) => API._fetch('/api/kg/cases/' + encodeURIComponent(file), { method: 'PUT', body: JSON.stringify(data) }),
+  // 课程(归档讲义,只读)
+  listDocs: () => API._fetch('/api/docs'),
+  getDoc: (file) => API._fetch('/api/docs/' + encodeURIComponent(file)),
+  listSlides: () => API._fetch('/api/docs/slides')
 };
 
 // 当前用户(localStorage 记忆)
@@ -64,11 +70,11 @@ const Auth = {
 function toast(msg, type = 'success') {
   const t = document.createElement('div');
   t.className = 'toast ' + type;
-  t.textContent = msg;
-  document.body.appendChild(t);
-  requestAnimationFrame(() => t.classList.add('show'));
+  t.innerHTML = Icon(type === 'error' ? 'alert-triangle' : 'check-circle', 16) + '<span>' + esc(msg) + '</span>';
+  document.getElementById('toastWrap').appendChild(t);
   setTimeout(() => {
-    t.classList.remove('show');
+    t.style.transition = 'opacity .3s';
+    t.style.opacity = '0';
     setTimeout(() => t.remove(), 300);
   }, 1800);
 }
@@ -78,4 +84,9 @@ function esc(s) {
   return String(s || '').replace(/[&<>"']/g, c => ({
     '&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'
   }[c]));
+}
+
+// 当前路由里的查询参数,如 #/path?task=3 → get('task') = '3'
+function qs() {
+  return new URLSearchParams(location.hash.split('?')[1] || '');
 }
