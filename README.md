@@ -14,9 +14,8 @@
 | `practice/02-dify-to-code/` | Dify/n8n 工作流 C# 重写（M1） | 下班代码时间 |
 | `practice/03-knowledge-rag/` | 知识图谱 RAG + 评测（M2） | M2 开始 |
 | `training/ai-platform/` | 平台：知识图谱界面 + 资源 + 题库 + 打卡 | http://localhost:3000 |
-| `refs/resources.md` | 学习资源索引（鱼皮开源 + C# AI 栈） | 查字典 |
-| `AI-Knowledge-System.md` 等根目录文档 | 入门期知识体系（已归档，概念速查仍有用） | 给新人扫盲 |
-| `docs/eap-engineer-career-roadmap.md` | 入门版路线（v1，已被 v2 取代） | 参考 |
+| `refs/resources.md` | 学习资源索引（C# AI 栈 + 鱼皮架构参考） | 查字典 |
+| `archive/` | 入门期资料归档（知识体系/讲稿/自测/v1 路线/调研报告），给新人扫盲用 | 培训新人 |
 | `skill/` | 4 个上游技能包（174MB，建议瘦身为引用） | 做 PPT |
 
 ## 🚀 快速开始

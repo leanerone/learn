@@ -1,442 +1,151 @@
 const db = require('./db');
 
+// v2 实战路线任务（EAP 业务大脑,2026-12-09 起）
+// phase = 里程碑 M1-M6,week = 第几周(1-24),day = 序号
+const T = (day, week, phase, category, title, objective, steps, verification, deliverable, min, diff) =>
+  ({ day, week, phase, category, title, objective, steps: JSON.stringify(steps), verification, deliverable, estimated_min: min, difficulty: diff });
+
 const tasks = [
-  // ========== 第 1 周：概念与入门 ==========
-  {day:1, week:1, phase:'AI 工具基础', category:'概念',
-   title:'理解 AI 工具的三种形态',
-   objective:'能区分"对话型 / 工具型 / 智能体型"三层 AI,不再混淆概念',
-   steps:JSON.stringify([
-     '打开 DSH,问它:"什么是 AI Agent?",记录它的回答',
-     '打开 Codex 网页版 (chatgpt.com/codex),问同样的问题,对比回答',
-     '打开 VS Code + Copilot Chat,问同样的问题',
-     '把三个回答贴在一起,标出相同点和差异点',
-     '在笔记中心写一段 200 字总结:"哪种 AI 适合回答概念,哪种适合做实际工作"'
-   ]),
-   verification:'不看任何资料,能向别人解释清楚"对话型/工具型/智能体型"三层 AI 的区别',
-   deliverable:'笔记中心标题"AI 三层认知"',
-   difficulty:'easy', estimated_min:30},
+  // ===== M1 第 1 周:启动 =====
+  T(1,1,'M1','EAP业务','知识图谱:填核心三节点','把 RCMS / ET-EAP-EC / AutomationUI 的职责、上下游、已知消息写进知识图谱,标出所有说不清的地方',
+    ['打开平台知识图谱页,逐个编辑三个 core 节点','每个节点写 30 分钟:用自己的话写职责','列出你已知的消息和接口','把答不上来的写进"待搞清的问题"'],
+    '三个节点各有 200 字以上自己的话,问题清单 ≥5 条','knowledge-graph/nodes/ 三节点增量提交',90,'medium'),
+  T(2,1,'M1','EAP业务','记录第一个故障案例','找一条最近的真实报警/工单,脱敏后记入案例库',
+    ['选一个你处理过的真实工单','按模板写:现象→时间线→排查→根因→对策','机台号用 EQP-XXX,删除工艺参数','关联到对应知识图谱节点'],
+    '案例库有第一个完整案例,无敏感数据','knowledge-graph/cases/ 首个案例',45,'easy'),
+  T(3,1,'M1','C# AI','C# 环境 + Secs4Net 跑通','准备 .NET 8 开发环境,跑通 Secs4Net 示例,读 HSMS 连接状态机源码',
+    ['安装 .NET 8 SDK 和 VS/Rider','clone Secs4Net,跑通示例','读 HSMS 连接/Select 部分源码','把状态机画进 hsms 节点笔记'],
+    '示例跑通,能说出 NOT CONNECTED→SELECTED 各阶段','hsms 节点笔记 + 环境就绪',60,'medium'),
+  T(4,1,'M1','C# AI','SECS 解析器 v0:S1F1/F2','写第一个解析功能:输入 hex/SML,输出结构化消息',
+    ['建 practice/01-secs-parser/src 项目','解析 HSMS 10 字节头','解析 S1F1/S1F2 消息体','单元测试覆盖'],
+    '给一条 S1F1 能正确输出 Stream/Function/数据项','解析器 v0 代码提交',60,'medium'),
+  T(5,1,'M1','C# AI','解剖你的 Dify/n8n 工作流','选一个搭过的工作流,画出真实数据流:提示词在哪拼、上下文怎么传',
+    ['导出/回看工作流配置','画数据流图:输入→节点→提示词模板→模型→输出','写进 practice/02-dify-to-code/notes/','列出工具替你做的 5 件事'],
+    '数据流图完成,能讲清每个节点的真实作用','工作流解剖笔记',45,'easy'),
+  T(6,1,'M1','平台','周六:SK 第一个聊天 API','Semantic Kernel 跑通带记忆的流式问答 API',
+    ['dotnet new webapi + Microsoft.SemanticKernel','接入模型(Key 用环境变量)','实现 ChatHistory 多轮记忆','SSE 流式输出'],
+    'curl 能收到流式回答,多轮上下文正确','C# 问答 API v0',180,'hard'),
+  T(7,1,'M1','管理','周日:复盘 + 第一篇新人笔记','更新进度看板,写一篇"给新人看"的笔记',
+    ['复盘本周:填了什么、卡在哪','更新 README 进度看板','写第一篇新人向笔记(如:EC 是干什么的)','准备下周问题清单'],
+    '看板已更新,笔记发布到平台','复盘记录 + 新人笔记',120,'easy'),
 
-  {day:2, week:1, phase:'AI 工具基础', category:'概念',
-   title:'画一张 MCP/Skill/Agent 关系图',
-   objective:'用一张纸(或画图工具)把 MCP、Skill、Agent 之间的关系画出来',
-   steps:JSON.stringify([
-     '在白纸或 Excalidraw (excalidraw.com) 打开空白画布',
-     '画 5 个方块:用户 / 模型 / Skill / MCP / 外部工具',
-     '用箭头标出数据流向:用户→模型,模型→Skill,Skill→MCP,MCP→外部工具',
-     '在每个方块下写一句解释',
-     '拍照/截图保存到笔记中心'
-   ]),
-   verification:'能口述"祖图"中每一层的作用,以及为什么 Skill 需要 MCP 来"打电话"',
-   deliverable:'祖图图片上传到笔记',
-   difficulty:'easy', estimated_min:25},
+  // ===== M1 第 2 周 =====
+  T(8,2,'M1','C# AI','HSMS 头解析完善','支持 Select.req/rsp、Linktest、Separate 的字节级解析',
+    ['对照 SEMI E37 补齐控制消息解析','处理粘包/半包(10 字节头定界)','把字节格式写进 hsms 节点'],
+    '控制消息全部能解析,粘包测试通过','解析器支持控制消息',60,'medium'),
+  T(9,2,'M1','C# AI','解码 S2F41 / S6F11','支持主机命令和事件报告——你日常最常打的两类消息',
+    ['解析 S2F41 CPNAME+参数结构','解析 S6F11 CEID+报告体','用模拟数据测试'],
+    '两类消息结构化输出正确','解析器 v1 核心消息覆盖',60,'medium'),
+  T(10,2,'M1','EAP业务','EC↔RCMS 消息流进图谱','上班追真实消息:配方下载链路到底怎么走',
+    ['找一次真实配方下载,记录消息序列','核实 edges.json 中 et-eap-ec→rcms 关系','把消息清单填进两个节点','verified 改 true'],
+    '配方链路用真实消息核实,图谱增量','核实后的消息流笔记',60,'medium'),
+  T(11,2,'M1','C# AI','SK 对话记忆 + 错误重试','问答 API 加持久记忆和模型调用失败重试',
+    ['ChatHistory 持久化(文件/SQLite)','模型超时/限流重试策略','错误时给前端友好提示'],
+    '断线重连后上下文不丢,重试可观测','问答 API v1',90,'medium'),
+  T(12,2,'M1','管理','SOP 初稿:复制蚀刻机台','把你最有发言权的事写成标准流程',
+    ['列出复制机台的完整步骤','每步写:做什么/为什么/检查点','标出容易踩的坑','发给一位同事试读提意见'],
+    'SOP 初稿完成,同事能照着走','复制机台 SOP v0',90,'medium'),
 
-  {day:3, week:1, phase:'AI 工具基础', category:'环境',
-   title:'安装 DeepSeek Harness(DSH)',
-   objective:'成功装上 DSH,能新建一个 AI 对话窗口',
-   steps:JSON.stringify([
-     '访问 DSH 官网,下载对应系统的安装包(Windows/macOS/Linux)',
-     '运行安装包,默认配置一路 Next',
-     '打开 DSH,登录账号(用手机号或邮箱)',
-     '点击"新建对话",输入"你好,请用一句话介绍你自己"',
-     '看到 AI 回复,截图保存'
-   ]),
-   verification:'DSH 在桌面有图标,点击能启动,新建对话能看到 AI 回复',
-   deliverable:'截图到笔记中心"DSH 安装完成"',
-   difficulty:'easy', estimated_min:30},
+  // ===== M1 第 3 周 =====
+  T(13,3,'M1','C# AI','真实日志回放(脱敏)','拿一段脱敏 EC 通讯日志批量解码成可读时间线',
+    ['日志脱敏(机台号/参数)','批量解码输出时间线','找出一次完整握手和一次 S2F41 往返'],
+    '90% 消息可解码,时间线可读','日志回放工具 + 分析笔记',90,'hard'),
+  T(14,3,'M1','EAP业务','CEID/CPNAME 映射进图谱','把日志里发现的真实 CEID 和 CPNAME 填进 et-eap-ec 节点',
+    ['整理常用 CEID→事件含义','整理常用 CPNAME→命令含义','标注触发时机'],
+    '节点含 ≥10 条真实映射','et-eap-ec 节点消息字典',60,'medium'),
+  T(15,3,'M1','C# AI','代码重写 Dify 工作流','用 SK Function Calling/手写编排复刻原工作流',
+    ['实现原工作流核心逻辑','对比代码版 vs Dify 版的控制力差异','写对比笔记'],
+    '功能等价,能讲清差异','工作流代码版 + 对比笔记',90,'hard'),
+  T(16,3,'M1','平台','平台接入 C# 问答 API','平台加 AI 问答入口,调你的 C# 服务',
+    ['平台加问答页面(流式渲染)','跨域/代理配置','错误处理'],
+    '平台里能流式问答','平台 AI 问答入口 v0',120,'medium'),
 
-  {day:4, week:1, phase:'AI 工具基础', category:'环境',
-   title:'安装 VS Code + GitHub Copilot',
-   objective:'你们已购买 Copilot 企业版,本任务把它激活',
-   steps:JSON.stringify([
-     '打开 VS Code,左侧扩展栏搜索 "GitHub Copilot"',
-     '点 Install,装好后重启 VS Code',
-     '右下角弹出 "Sign in to GitHub",点 Sign in',
-     '用公司提供的 GitHub 账号登录(企业 SSO)',
-     '登录成功后,新建 .py 文件,输入 "def hello(",观察 AI 自动建议'
-   ]),
-   verification:'VS Code 中输入 Python 函数定义时,能看到 Copilot 的灰色提示',
-   deliverable:'截图到笔记中心"Copilot 已激活"',
-   difficulty:'easy', estimated_min:25},
+  // ===== M1 第 4 周 =====
+  T(17,4,'M1','C# AI','解析器工具化','命令行工具:decode / handshake 两个子命令',
+    ['CLI 参数解析','decode:文件→时间线','handshake:提取握手序列','README 使用说明'],
+    '同事能照 README 用起来','secs-parser CLI v1',90,'medium'),
+  T(18,4,'M1','管理','M1 过关演示','向同事演示"一条报警消息从机台到 EC 的字节级旅程"',
+    ['准备 10 分钟演示','用解析器现场解码','讲 HSMS 状态机和断线重连','收集反馈'],
+    '演示完成,同事能听懂','M1 演示材料',60,'medium'),
+  T(19,4,'M1','管理','M1 复盘 + 图谱状态更新','核心节点 status→learning 以上,写 M1 证据',
+    ['更新节点状态','写证据库记录:做了什么/产线价值/晋升一句话','规划 M2'],
+    'M1 过关标准全达成','M1 证据记录',60,'easy'),
 
-  {day:5, week:1, phase:'AI 工具基础', category:'环境',
-   title:'安装 Codex CLI',
-   objective:'能在终端里调用 Codex',
-   steps:JSON.stringify([
-     '打开 VS Code 内置终端(Ctrl+`)',
-     '运行: npm i -g @openai/codex',
-     '运行: codex --version,看到版本号说明 OK',
-     '运行: codex,首次会自动打开浏览器登录',
-     '登录后回到终端,输入 "explain this directory",看 AI 输出'
-   ]),
-   verification:'在任意项目目录下运行 codex,能获得 AI 回复',
-   deliverable:'终端截图到笔记"Codex CLI 安装成功"',
-   difficulty:'medium', estimated_min:30},
+  // ===== M2 第 5-8 周 =====
+  T(20,5,'M2','EAP业务','追一条真实报警的完整旅程','机台→EC→RCMS/MES/FDC/APC/SPC,每个系统为什么存在',
+    ['选一条真实报警','逐系统追消息和日志','记录每跳的时间戳和内容','画完整旅程图'],
+    '旅程图覆盖 ≥4 个系统,全部脱敏','报警全链路旅程图',120,'hard'),
+  T(21,6,'M2','EAP业务','全厂系统地图 + 消息字典','知识图谱外围节点填实,edges 全部核实',
+    ['MES/FDC/APC/SPC 节点各写职责和消息','核实所有 edges','画全厂系统地图(mermaid)','标注每个系统的决策点'],
+    '地图能讲清全厂数据流,edges verified','全厂系统地图',120,'hard'),
+  T(22,7,'M2','C# AI','RAG:分块 + 嵌入','对 knowledge-graph/ 建向量检索',
+    ['按节点五段结构分块','SK 向量存储(内存版起步)','Top-K 检索','对比固定长度分块'],
+    '检索能返回相关段落','RAG 检索 v0',120,'hard'),
+  T(23,7,'M2','C# AI','RAG:20 题评测集','出 20 个真实业务问题,人工标注应命中段落',
+    ['从图谱问题清单和日常工单出题','标注每题应命中的节点/段落','写评测脚本跑命中率'],
+    '评测集 + 基线命中率报告','RAG 评测集 v1',90,'medium'),
+  T(24,7,'M2','C# AI','RAG:迭代到 ≥80%','调分块/检索/重排,记录每轮实验',
+    ['分析未命中原因','调整策略重跑','记录实验数据','总结失败模式'],
+    '命中率 ≥80%,有实验记录','RAG 迭代报告',120,'hard'),
+  T(25,8,'M2','平台','平台 AI 问答上线(RAG)','问答必须带引用来源:哪个节点哪一段',
+    ['接 RAG 检索','回答附引用','前端展示来源链接','评测集回归'],
+    '问业务问题能引用你自己的笔记回答','平台 AI 问答 v1',180,'hard'),
+  T(26,8,'M2','管理','第一次内部分享:全厂数据流','用你画的地图讲 30 分钟',
+    ['准备讲稿(复用平台 PPT 能力)','讲全厂数据流 + 一条报警旅程','收集反馈迭代图谱'],
+    '分享完成,反馈记录','分享材料 + 反馈',120,'medium'),
 
-  {day:6, week:1, phase:'AI 工具基础', category:'实操',
-   title:'用三种工具问同一个 EAP 问题',
-   objective:'对比三个工具在专业问题上的差异',
-   steps:JSON.stringify([
-     '选一个真实 EAP 问题(比如"SECS-II S6F11 事件怎么订阅?")',
-     '在 DSH 中问,记录回答',
-     '在 Copilot Chat 中问,记录回答',
-     '在 Codex CLI 中问,记录回答',
-     '对比三个回答:谁最准确?谁给了示例代码?谁更简洁?'
-   ]),
-   verification:'有一张对比表,记录三工具在专业问题上的差异',
-   deliverable:'笔记"三工具首次对比"',
-   difficulty:'easy', estimated_min:30},
+  // ===== M3 第 9-12 周 =====
+  T(27,9,'M3','EAP业务','RCMS 纵深文档','配方全生命周期 + 与 MES/EAP 边界 + 故障模式',
+    ['配方上传→审批→下载→校验→版本全流程','与 MES 的主数据边界','典型故障模式清单','找老员工/文档核实'],
+    'RCMS 节点 status→mastered,能讲给别人','RCMS 纵深文档',180,'hard'),
+  T(28,10,'M3','EAP业务','案例库 ≥10 个','每个案例完整五段,反哺图谱',
+    ['从工单历史补案例','每个案例关联节点','总结故障分布'],
+    '案例库 ≥10,有分布统计','案例库 v1',120,'medium'),
+  T(29,11,'M3','C# AI','日志 RCA Agent','Tool Calling 调 SECS 解析器 + 案例库检索',
+    ['定义工具:decode_log/search_cases','Agent 编排:现象→解码→检索→假设→结论','输出标准 RCA 格式'],
+    '给脱敏日志能产出像样的 RCA 草稿','RCA Agent v0',180,'hard'),
+  T(30,11,'M3','C# AI','自己写 MCP Server','把排障工具暴露为 MCP,接进 Copilot/Claude Code',
+    ['MCP SDK 起服务','暴露 decode_log/search_cases','配置进 AI 工具验证','写清多 Agent 适用边界笔记'],
+    'AI 工具能自动调用你的排障工具','eap-tools MCP Server',120,'hard'),
+  T(31,12,'M3','平台','排障工作台上线','贴脱敏日志→AI 辅助 RCA→引用相似案例',
+    ['前端:日志粘贴+结果展示','接 RCA Agent','相似案例推荐','给同事试用'],
+    '同事试用 ≥3 次,有反馈','排障工作台 v1',180,'hard'),
+  T(32,12,'M3','管理','RCMS 改善提案评审','找一个真实痛点,写提案走正式评审',
+    ['选痛点(数据支撑)','写提案:现状/方案/收益/风险','正式评审','记录结论'],
+    '提案走完评审流程','改善提案 + 评审记录',120,'hard'),
 
-  {day:7, week:1, phase:'AI 工具基础', category:'复习',
-   title:'第 1 周复盘',
-   objective:'完成第 1 周的所有打卡',
-   steps:JSON.stringify([
-     '回到今日任务页,检查 1-6 天是否全部打勾',
-     '查看进度页,本周完成率应为 100%',
-     '去自检题页面,答 5 道关于 AI 基础概念的题',
-     '在笔记中心写一段本周心得'
-   ]),
-   verification:'本周完成率 100%,自检题正确率 >= 80%',
-   deliverable:'笔记"第 1 周复盘"',
-   difficulty:'easy', estimated_min:20},
-
-  // ========== 第 2 周：Skill 制作 ==========
-  {day:8, week:2, phase:'Skill 与插件', category:'Skill',
-   title:'在 DSH 中安装第一个官方插件',
-   objective:'理解插件机制,装好至少 3 个官方推荐插件',
-   steps:JSON.stringify([
-     '打开 DSH → 设置 → 插件市场',
-     '搜索"@deepseek/web-search",安装并启用',
-     '搜索"@deepseek/file-reader",安装',
-     '搜索"@deepseek/code-exec",安装',
-     '新建对话,问"今天上海天气",验证 web-search 生效'
-   ]),
-   verification:'在对话中能用上至少 3 个官方插件的能力',
-   deliverable:'截图到笔记"DSH 插件安装"',
-   difficulty:'medium', estimated_min:35},
-
-  {day:9, week:2, phase:'Skill 与插件', category:'Skill',
-   title:'创建你的第一个 Skill:secs-log-analyzer',
-   objective:'掌握 Skill 的目录结构和 SKILL.md 写法',
-   steps:JSON.stringify([
-     '在本地创建目录:~/skills/secs-log-analyzer/',
-     '在目录下创建 SKILL.md 文件',
-     '复制课件中的模板,改成"分析 SECS 日志并给出报警根因"',
-     '在 DSH 中加载这个本地 Skill',
-     '测试:丢一段 SECS 日志给它,看是否按你定义的格式输出'
-   ]),
-   verification:'自定义 Skill 能被 DSH 识别并按预期工作',
-   deliverable:'截图 + SKILL.md 内容到笔记',
-   difficulty:'medium', estimated_min:45},
-
-  {day:10, week:2, phase:'Skill 与插件', category:'Skill',
-   title:'升级 Skill:加入工作流约束',
-   objective:'让 Skill 知道该按什么顺序思考',
-   steps:JSON.stringify([
-     '打开昨天的 SKILL.md',
-     '在 steps 部分增加"先看告警码 → 查 SECS 协议 → 给根因"的三步流程',
-     '在 constraints 部分增加"不允许修改原始日志"',
-     '在 DSH 中重新加载,测一个真实报警场景',
-     '对比昨天的输出,看是否更结构化'
-   ]),
-   verification:'Skill 输出包含明确的"分析步骤",而不仅仅是直接结论',
-   deliverable:'更新后的 SKILL.md',
-   difficulty:'medium', estimated_min:40},
-
-  {day:11, week:2, phase:'Skill 与插件', category:'MCP',
-   title:'配置 filesystem MCP Server',
-   objective:'让 AI 能读你电脑上的本地文件',
-   steps:JSON.stringify([
-     '在 DSH 配置目录找到 mcp.json(或类似文件)',
-     '添加 filesystem server,参数指向 ~/skills',
-     '重启 DSH',
-     '在对话中说"读一下我 skills 目录里有哪些文件"',
-     'AI 准确列出文件 → 成功'
-   ]),
-   verification:'AI 能列出本地文件系统的目录内容',
-   deliverable:'mcp.json 配置截图',
-   difficulty:'medium', estimated_min:35},
-
-  {day:12, week:2, phase:'Skill 与插件', category:'MCP',
-   title:'配置 github MCP Server',
-   objective:'让 AI 能直接查/改 GitHub 仓库',
-   steps:JSON.stringify([
-     '去 GitHub Settings → Developer settings → Personal access tokens',
-     '新建一个 fine-grained token,只勾选 repo 权限',
-     '把 token 复制到 DSH 的 mcp.json',
-     '重启 DSH',
-     '说"列出我的 github 仓库",验证生效'
-   ]),
-   verification:'AI 能直接调用 GitHub API,不需要手动复制粘贴',
-   deliverable:'mcp.json 中 github 配置部分',
-   difficulty:'hard', estimated_min:45},
-
-  {day:13, week:2, phase:'Skill 与插件', category:'实操',
-   title:'用 SECS Skill 分析一段真实日志',
-   objective:'把 Skill 用到你的实际工作中',
-   steps:JSON.stringify([
-     '找一段最近的 SECS 日志(从 EAP 系统的 log 文件中复制)',
-     '用昨天创建的 secs-log-analyzer Skill',
-     '让 AI 输出:1) 告警码 2) 触发设备 3) 根因 4) 建议处理',
-     '把 AI 输出存档到笔记',
-     '和真实值班记录对比,看是否一致'
-   ]),
-   verification:'AI 输出格式符合你的预期,可以作为值班辅助',
-   deliverable:'分析结果截图',
-   difficulty:'hard', estimated_min:60},
-
-  {day:14, week:2, phase:'AI 工具基础', category:'复习',
-   title:'第 2 周复盘',
-   objective:'完成第 2 周的所有打卡',
-   steps:JSON.stringify([
-     '检查 8-13 天全部打勾',
-     '查看进度页,本周完成率应为 100%',
-     '去自检题页面,答 5 道关于 Skill/MCP 的题',
-     '在笔记中心写一段:你现在的 secs-log-analyzer Skill 还能加什么'
-   ]),
-   verification:'本周完成率 100%,自检题正确率 >= 80%',
-   deliverable:'笔记"第 2 周复盘"',
-   difficulty:'easy', estimated_min:25},
-
-  // ========== 第 3 周：Codex CLI + Agent 模式 ==========
-  {day:15, week:3, phase:'Codex 与 Agent', category:'Codex',
-   title:'Codex CLI 基础命令',
-   objective:'掌握 5 个最常用的 Codex CLI 命令',
-   steps:JSON.stringify([
-     'cd 到一个测试项目目录',
-     'codex "explain this file" - 解释当前文件',
-     'codex "find all TODO comments" - 搜索 TODO',
-     'codex "add docstring to all functions" - 自动加注释',
-     'codex "run tests" - 执行测试',
-     'codex --help - 看所有命令'
-   ]),
-   verification:'能熟练使用 5 个以上 Codex CLI 子命令',
-   deliverable:'命令截图合集',
-   difficulty:'medium', estimated_min:40},
-
-  {day:16, week:3, phase:'Codex 与 Agent', category:'Codex',
-   title:'用 Codex 写一个完整小工具',
-   objective:'从需求到代码,完整走一遍',
-   steps:JSON.stringify([
-     '确定一个需求:"写一个 Python 脚本,读 CSV 文件并统计每列缺失值"',
-     '在 Codex 中输入这个需求,看它给的代码',
-     '复制到本地,运行,看是否一次通过',
-     '如果报错,把错误贴回 Codex,让它改',
-     '直到脚本能正确运行'
-   ]),
-   verification:'你从无到有做出了一个能跑的小工具',
-   deliverable:'脚本文件 + 运行截图',
-   difficulty:'medium', estimated_min:45},
-
-  {day:17, week:3, phase:'Codex 与 Agent', category:'Copilot',
-   title:'激活 Copilot Agent 模式',
-   objective:'在 VS Code 中切换到 Agent 模式,完成一个真实任务',
-   steps:JSON.stringify([
-     '在 VS Code 右侧 Copilot 图标下拉,选 "Agent"',
-     '输入:"帮我在 src/utils/ 下新建 string_helper.ts,提供 5 个常用字符串处理函数"',
-     '观察 AI 是否自动创建文件 + 写代码 + 解释',
-     '点击 Apply 应用修改',
-     '运行测试,验证'
-   ]),
-   verification:'Agent 模式能自动完成"创建文件 + 写代码 + 测试"全流程',
-   deliverable:'截图到笔记"Copilot Agent 第一次任务"',
-   difficulty:'medium', estimated_min:40},
-
-  {day:18, week:3, phase:'Codex 与 Agent', category:'Copilot',
-   title:'Agent 模式做批量重构',
-   objective:'用 Agent 一次性改 10+ 个文件',
-   steps:JSON.stringify([
-     '找一个项目,里面有 5 个以上 .java 文件用了旧版 log4j',
-     '用 Agent 输入:"把项目里所有 log4j 替换为 slf4j,确保 import 正确"',
-     '观察 AI 是否:1)列出所有改动文件 2)给出 diff 3)等你 Apply',
-     '点击 Apply,运行 mvn compile',
-     '如有报错,继续让 Agent 修复'
-   ]),
-   verification:'10+ 文件批量重构成功,编译通过',
-   deliverable:'git diff 截图',
-   difficulty:'hard', estimated_min:60},
-
-  {day:19, week:3, phase:'Codex 与 Agent', category:'实操',
-   title:'EAP 单元测试覆盖率提升',
-   objective:'给项目加 JaCoCo 测试覆盖',
-   steps:JSON.stringify([
-     '打开你的 EAP 项目',
-     '用 Agent:"给 com.example.eap.service 包下所有类生成 JUnit 5 测试,覆盖正常路径和边界条件"',
-     'Agent 会生成 N 个测试类',
-     '运行 mvn test,看覆盖率',
-     '如覆盖率 < 60%,继续要求"再补一些边界条件测试"'
-   ]),
-   verification:'单元测试覆盖率 >= 60%',
-   deliverable:'覆盖率报告截图',
-   difficulty:'hard', estimated_min:90},
-
-  {day:20, week:3, phase:'Codex 与 Agent', category:'MCP',
-   title:'给 Copilot 装 filesystem MCP',
-   objective:'让 Copilot 能读你 D 盘的项目',
-   steps:JSON.stringify([
-     '在项目根目录创建 .vscode/mcp.json',
-     '配置 filesystem server 指向你的项目目录',
-     '重启 VS Code',
-     '在 Copilot Chat 输入:"读 D:/eap-project 下所有 README,告诉我这个项目的结构"',
-     '验证 AI 是否能直接读取'
-   ]),
-   verification:'Copilot 能读指定目录下的所有文件',
-   deliverable:'mcp.json + 截图',
-   difficulty:'medium', estimated_min:35},
-
-  {day:21, week:3, phase:'AI 工具基础', category:'复习',
-   title:'第 3 周复盘',
-   objective:'完成第 3 周所有任务',
-   steps:JSON.stringify([
-     '检查 15-20 天全部打勾',
-     '去自检题页面答 5 道 Agent 相关题',
-     '写笔记"第 3 周复盘":Agent 模式改变了你的哪些工作习惯'
-   ]),
-   verification:'本周完成率 100%,自检题 >= 80%',
-   deliverable:'笔记',
-   difficulty:'easy', estimated_min:25},
-
-  // ========== 第 4 周：自动化工作流 ==========
-  {day:22, week:4, phase:'自动化工作流', category:'Automation',
-   title:'用 Codex CLI 写定时任务',
-   objective:'写一个每天自动跑的脚本',
-   steps:JSON.stringify([
-     '在 ~/skills/ 创建 morning-report.md(用 Skill 语法)',
-     'def bash_script: 拉昨天 EAP 报警、按 group by 统计、写到文件',
-     '写一个 cron: 每天 8:00 自动执行 codex + 这个 Skill',
-     '等待第二天,看是否自动产出报告',
-     '如不成功,查 Codex 日志,排查'
-   ]),
-   verification:'每天 8 点自动生成昨日报警统计报告',
-   deliverable:'cron 配置 + 报告截图',
-   difficulty:'hard', estimated_min:60},
-
-  {day:23, week:4, phase:'自动化工作流', category:'Automation',
-   title:'构建日报 Skill',
-   objective:'把日报做成可重复使用的 Skill',
-   steps:JSON.stringify([
-     '创建 daily-report Skill',
-     '输入:"请用以下数据生成今日 EAP 值班日报:1) 今日报警 2) 处理情况 3) 遗留问题"',
-     '要求 AI 按固定格式输出 Markdown',
-     '把这个 Skill 嵌入到昨天 cron 任务里',
-     '第二天看自动产出的日报是否'
-   ]),
-   verification:'自动日报格式统一,可直接发群',
-   deliverable:'Skill 文件 + 一份自动日报',
-   difficulty:'hard', estimated_min:60},
-
-  {day:24, week:4, phase:'自动化工作流', category:'Automation',
-   title:'Code Review Agent',
-   objective:'用 Codex 做自动 Code Review',
-   steps:JSON.stringify([
-     '在项目中开一个测试 PR',
-     '配置 GitHub Actions: PR 触发时运行 codex review',
-     'Codex 自动给出 review 意见(行级评论)',
-     '实际跑一次,看 review 质量',
-     '根据结果调整 review Skill 的提示词'
-   ]),
-   verification:'PR 提交后 30 秒内自动收到 AI Code Review 意见',
-   deliverable:'GitHub Actions 配置 + Review 截图',
-   difficulty:'hard', estimated_min:75},
-
-  {day:25, week:4, phase:'自动化工作流', category:'Automation',
-   title:'构建完整的值班助理',
-   value:'把前面所有 Skill 串成一个"虚拟值班员"',
-   objective:'组合多个 Skill 做一个完整的值班助理',
-   steps:JSON.stringify([
-     '创建 on-duty Skill,包含以下流程:',
-     '1) 收到 SECS 报警(用 secs-log-analyzer)',
-     '2) 自动查询相关 SOP(用 file-reader)',
-     '3) 生成值班日报(用 daily-report)',
-     '4) 发送到值班群(用企业微信 webhook)',
-     '用一个 mock 数据走通全流程'
-   ]),
-   verification:'给定一段报警,自动产出 → SOP 建议 → 日报 → 发送到群',
-   deliverable:'完整 on-duty Skill 文件 + 一次端到端截图',
-   difficulty:'hard', estimated_min:90},
-
-  {day:26, week:4, phase:'自动化工作流', category:'分享',
-   title:'把"祖图"讲解给一位同事',
-   objective:'能给别人讲明白 MCP/Skill/Agent',
-   steps:JSON.stringify([
-     '邀请一位同事(15 分钟)',
-     '用 PPT 模式打开本文第 2 节',
-     '讲解 MCP/Skill/Agent 三者关系',
-     '回答同事的问题',
-     '记录同事的疑问,看是否补足你的理解'
-   ]),
-   verification:'同事能复述你讲的"祖图"',
-   deliverable:'讲解时同事的反馈记录',
-   difficulty:'medium', estimated_min:30},
-
-  {day:27, week:4, phase:'自动化工作流', category:'分享',
-   title:'给同事讲一次 DSH 插件开发',
-   objective:'带同事走一遍 "建 Skill" 流程',
-   steps:JSON.stringify([
-     '邀请 1-2 位同事(30 分钟)',
-     '现场带他们建一个 hello-world Skill',
-     '让他们自己改一次提示词',
-     '让他们提交到 DSH',
-     '总结常见问题'
-   ]),
-   verification:'至少 1 位同事能独立建一个新 Skill',
-   deliverable:'现场截图 + 同事反馈',
-   difficulty:'medium', estimated_min:45},
-
-  {day:28, week:4, phase:'自动化工作流', category:'分享',
-   title:'做一份部门内部"AI 工具速查卡"',
-   objective:'把知识固化成可传阅的资料',
-   steps:JSON.stringify([
-     '打开本课件第 6 节',
-     '整理出"何时用 DSH / 何时用 Codex / 何时用 Copilot"的速查表',
-     '加 EAP 常见任务的提示词模板(5 个)',
-     '用本课件的"打印讲义"模式,导出 PDF',
-     '发到部门群'
-   ]),
-   verification:'部门群有人下载并反馈使用',
-   deliverable:'PDF 速查卡',
-   difficulty:'medium', estimated_min:60},
-
-  {day:29, week:4, phase:'自动化工作流', category:'复习',
-   title:'总复盘',
-   objective:'完成 30 天全部任务',
-   steps:JSON.stringify([
-     '进度页检查: 1-28 天全部打勾',
-     '去自检题,答 20 道总复习题',
-     '在笔记写"30 天学习总结": 最大的收获 / 还需精进的点 / 下一个 30 天计划',
-     '给自己发一个完成证书(用本课件导出)'
-   ]),
-   verification:'30 天完成率 100%, 自检题 >= 85%',
-   deliverable:'30 天学习总结 + 证书',
-   difficulty:'easy', estimated_min:45},
-
-  {day:30, week:4, phase:'自动化工作流', category:'进阶',
-   title:'规划下一个 30 天',
-   objective:'从"会用"走向"能造"',
-   steps:JSON.stringify([
-     '回顾 30 天学习笔记,识别你最需要的工具(深入)',
-     '可选方向: 1) 自建 MCP Server 2) 自建 DSH Skill 商店 3) Agent 编排多步骤工作流',
-     '在笔记中心写"下一个 30 天计划"',
-     '设置每月一次复盘提醒'
-   ]),
-   verification:'有清晰的下一阶段学习目标',
-   deliverable:'下一个 30 天计划',
-   difficulty:'medium', estimated_min:30},
+  // ===== M4-6 第 13-24 周 =====
+  T(33,14,'M4-6','EAP业务','辐射 FDC/APC/SPC','按厂内痛点排序逐个搞懂',
+    ['每个系统:职责/模型/消息/故障','找对应系统负责人请教','节点填到 learning 以上'],
+    '三节点能讲清原理和边界','外围系统纵深笔记',240,'hard'),
+  T(34,17,'M4-6','EAP业务','AutomationUI 与搬运链路','上下货完整调用链 + Load Port 状态机 + AMHS 边界',
+    ['追一次上货全链路','LP 状态机与 E87 关系','错误码链路','节点 mastered'],
+    'AutomationUI 节点 mastered','上下货链路文档',180,'hard'),
+  T(35,20,'M4-6','C# AI','生产级:认证/可观测/部署','平台给同事真实使用前的工程化',
+    ['认证与权限','调用日志/监控','部署(厂内合规环境)','评估体系常态化'],
+    '同事稳定使用 ≥2 周','生产级平台 v2',240,'hard'),
+  T(36,22,'M4-6','管理','VB 遗留系统现代化分析','管理级课题:迁移成本/风险/收益',
+    ['盘点 VB 资产和依赖','现代化路径选项','成本/风险/收益分析','写成报告'],
+    '报告能支撑决策讨论','现代化分析报告',180,'hard'),
+  T(37,23,'M4-6','管理','SOP 体系化 + 新人培训','把知识图谱变成团队资产',
+    ['SOP 体系整理','新人培训材料(用图谱)','带一位新人走一遍','月度分享固化'],
+    '新人能靠材料上手','培训体系 v1',180,'medium'),
+  T(38,24,'M4-6','平台','六个月复盘 + 证据库成稿','晋升/影响力材料成稿',
+    ['汇总全部证据记录','写六个月复盘','成果演示(平台+工具+文档)','规划下一个六个月'],
+    '证据库成稿,成果可演示','六个月复盘 + 证据库',240,'medium'),
 ];
-
-const insert = db.prepare(`INSERT INTO tasks (day, week, phase, category, title, objective, steps, verification, deliverable, difficulty, estimated_min) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`);
 
 const seedPromise = (async () => {
   await db.initDb();
-  const existing = db.prepare('SELECT COUNT(*) as c FROM tasks').get();
-  if (!existing || existing.c === 0) {
-    for (const r of tasks) {
-      insert.run(r.day, r.week, r.phase, r.category, r.title, r.objective, r.steps, r.verification, r.deliverable, r.difficulty, r.estimated_min);
-    }
-    console.log(`✓ 已插入 ${tasks.length} 条任务`);
-  } else {
-    console.log(`任务表已有 ${existing.c} 条,跳过`);
+  const v2 = db.prepare("SELECT COUNT(*) as c FROM tasks WHERE phase LIKE 'M%'").get();
+  if (!v2 || v2.c === 0) {
+    db.exec('DELETE FROM checks');
+    db.exec('DELETE FROM tasks');
+    const ins = db.prepare(`INSERT INTO tasks (day, week, phase, category, title, objective, steps, verification, deliverable, estimated_min, difficulty) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`);
+    for (const t of tasks) ins.run(t.day, t.week, t.phase, t.category, t.title, t.objective, t.steps, t.verification, t.deliverable, t.estimated_min, t.difficulty);
+    console.log(`✓ v2 实战路线:已插入 ${tasks.length} 个任务(旧 30 天入门任务已清理)`);
   }
 })();
 
-module.exports = tasks;
+module.exports = {};
 module.exports.ready = seedPromise;

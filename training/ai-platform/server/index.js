@@ -15,12 +15,13 @@ const trainingDir = path.join(__dirname, '..', '..');
 const repoRoot = path.join(trainingDir, '..');
 app.use('/courses/ai-coding-share', express.static(path.join(trainingDir, 'ai-coding-share')));
 app.get('/courses/eap-ai-lecture', (req, res) => {
-  res.sendFile(path.join(repoRoot, 'EAP-AI-Lecture.html'));
+  res.sendFile(path.join(repoRoot, 'archive', 'EAP-AI-Lecture.html'));
 });
 app.get('/courses/ai-tools-tutorial', (req, res) => {
   res.sendFile(path.join(trainingDir, 'ai-tools-tutorial.html'));
 });
 app.use('/research', express.static(path.join(repoRoot, 'docs')));
+app.use('/archive', express.static(path.join(repoRoot, 'archive')));
 
 (async () => {
   const db = require('./db');
@@ -182,31 +183,31 @@ app.get('/api/quiz/score/:user_id', (req, res) => {
   });
 });
 
-// --- 进度总览 ---
+// --- 进度总览(v2:按周/里程碑) ---
 app.get('/api/progress/:user_id', (req, res) => {
   const db = require('./db');
   const userId = req.params.user_id;
   const totalTasks = db.prepare('SELECT COUNT(*) as c FROM tasks').get().c;
   const doneTasks = db.prepare('SELECT COUNT(DISTINCT task_id) as c FROM checks WHERE user_id = ?').get(userId).c;
   const byWeek = db.prepare(`
-    SELECT t.week, COUNT(t.id) as total,
+    SELECT t.week, t.phase, COUNT(t.id) as total,
       SUM(CASE WHEN c.id IS NOT NULL THEN 1 ELSE 0 END) as done
     FROM tasks t LEFT JOIN checks c ON c.task_id = t.id AND c.user_id = ?
     GROUP BY t.week ORDER BY t.week`).all(userId);
-  const today = new Date();
-  const startDate = new Date('2026-10-02');
-  let dayDiff = Math.floor((today - startDate) / (1000*60*60*24)) + 1;
-  if (dayDiff < 1) dayDiff = 1;
-  // 支持 ?day=N 强制查看指定天
-  if (req.query.day) dayDiff = parseInt(req.query.day);
-  const todayTask = db.prepare('SELECT * FROM tasks WHERE day = ?').get(dayDiff);
+  const byPhase = db.prepare(`
+    SELECT t.phase, COUNT(t.id) as total,
+      SUM(CASE WHEN c.id IS NOT NULL THEN 1 ELSE 0 END) as done
+    FROM tasks t LEFT JOIN checks c ON c.task_id = t.id AND c.user_id = ?
+    GROUP BY t.phase ORDER BY t.phase`).all(userId);
+  const startDate = new Date('2026-12-09');
+  let weekDiff = Math.floor((new Date() - startDate) / (1000*60*60*24*7)) + 1;
+  if (weekDiff < 1) weekDiff = 1;
   res.json({
     total: totalTasks,
     done: doneTasks,
     percent: totalTasks > 0 ? Math.round(doneTasks / totalTasks * 100) : 0,
-    byWeek,
-    currentDay: Math.min(dayDiff, totalTasks),
-    todayTask: todayTask ? { ...todayTask, steps: JSON.parse(todayTask.steps) } : null
+    byWeek, byPhase,
+    currentWeek: weekDiff
   });
 });
 
