@@ -36,8 +36,6 @@ cd training/ai-platform && npm install && npm run dev
 - **图谱编辑器**（知识库 → 左侧「知识图谱」）：节点可拖动，关系可以直接在图上连线、增删改并标注是否已核实，也可以新建系统 / 协议 / 外部节点（如机台）；关系、外部节点和手工布局保存后写回 `knowledge-graph/edges.json`，节点文档仍在 `knowledge-graph/nodes/`
 - **六个月学习地图**（学习路线页）：里程碑 × 任务自动生成思维导图，任务打卡状态直接反映在图上
 
-`scripts/` 下的 Archify 脚本和 `training/ai-platform/client/visuals/` 的旧生成页已不再被平台引用，保留备查，确认不需要后可删除。
-
 图 3（SECS/GEM 握手时序）和图 4（报警链路数据流）是 M1/M2 的学习产出，学到哪生成到哪。
 
 ## 📈 进度看板（每周日更新）

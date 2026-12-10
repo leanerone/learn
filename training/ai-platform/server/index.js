@@ -1,7 +1,6 @@
 const express = require('express');
 const cors = require('cors');
 const path = require('path');
-const fs = require('fs');
 
 const app = express();
 app.use(cors());
@@ -138,8 +137,8 @@ app.post('/api/notes', (req, res) => {
 
 app.put('/api/notes/:id', (req, res) => {
   const db = require('./db');
-  const { title, content, tags } = req.body;
-  db.prepare(`UPDATE notes SET title=?, content=?, tags=?, updated_at=datetime('now','localtime') WHERE id=?`).run(title, content, tags, req.params.id);
+  const { title, content, tags, related_task_id } = req.body;
+  db.prepare(`UPDATE notes SET title=?, content=?, tags=?, related_task_id=?, updated_at=datetime('now','localtime') WHERE id=?`).run(title, content, tags, related_task_id || null, req.params.id);
   res.json({ ok: true });
 });
 
@@ -238,13 +237,6 @@ app.get('/api/docs/:file', (req, res) => {
   const doc = docs.get(req.params.file);
   if (!doc) return res.status(404).json({ error: 'doc not found' });
   res.json(doc);
-});
-
-// --- 可视化产物列表 ---
-app.get('/api/visuals', (req, res) => {
-  const dir = path.join(__dirname, '..', 'client', 'visuals');
-  if (!fs.existsSync(dir)) return res.json([]);
-  res.json(fs.readdirSync(dir).filter(f => f.endsWith('.html')));
 });
 
 // --- 知识图谱(文件存储,git 跟踪) ---

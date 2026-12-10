@@ -33,9 +33,3 @@ build/
 
 # 实战参考的上游 clone(只提交自己的代码和笔记)
 practice/_reference/
-
-# Archify 渲染工具(运行 scripts/setup-archify.sh 安装)与生成工作区
-tools/archify/
-.archify/
-# Archify 交付收据(随 HTML 生成,不入库)
-training/ai-platform/client/visuals/*.json

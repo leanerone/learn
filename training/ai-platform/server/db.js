@@ -108,8 +108,9 @@ const db = {
         stmt.bind(args);
         stmt.step();
         stmt.free();
-        saveDb();
+        // export() 会关闭并重开连接，last_insert_rowid 是连接级状态，必须在 saveDb() 之前读取
         const lastIdRow = dbInstance.exec("SELECT last_insert_rowid() as id");
+        saveDb();
         return { lastInsertRowid: lastIdRow[0]?.values[0]?.[0] || 0 };
       },
       get(...args) {

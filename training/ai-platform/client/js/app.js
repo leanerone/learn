@@ -238,7 +238,7 @@ const App = {
           await API.createNote({ user_id: u.id, title, content, tags, related_task_id });
           toast('笔记已保存');
         } else {
-          await API.updateNote(id, { title, content, tags });
+          await API.updateNote(id, { title, content, tags, related_task_id });
           toast('笔记已更新');
         }
       }
